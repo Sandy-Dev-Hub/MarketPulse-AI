@@ -14,7 +14,7 @@ const NAV_ITEMS: { label: string; href?: string; soon?: boolean }[] = [
 
 export function TopNav() {
   return (
-    <header className="relative z-30 flex w-full items-center justify-between gap-4 px-5 py-5 sm:px-10">
+    <header className="relative z-30 flex h-16 w-full items-center justify-between gap-4 px-5 sm:px-10">
       {/* Left: Brand */}
       <Link
         href="/"
