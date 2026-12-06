@@ -5,15 +5,15 @@ interface HeroGridBracketProps {
 }
 
 /**
- * Centered 5x3 hairline grid with glowing emerald L-bracket positioned ABOVE
- * the hero headline near the tagline pill so it never overlaps text.
+ * Centered 6x3 hairline grid with a glowing emerald snake-style line that
+ * continuously traces along the 44px grid intersections.
  */
 export function HeroGridBracket({ className }: HeroGridBracketProps) {
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none relative mx-auto h-[120px] w-[264px] overflow-hidden",
+        "pointer-events-none relative mx-auto h-[132px] w-[264px] overflow-hidden",
         className
       )}
       style={{
@@ -22,24 +22,36 @@ export function HeroGridBracket({ className }: HeroGridBracketProps) {
           linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px)
         `,
         backgroundSize: "44px 44px",
-        maskImage: "radial-gradient(ellipse at center, black 45%, transparent 88%)",
-        WebkitMaskImage: "radial-gradient(ellipse at center, black 45%, transparent 88%)",
+        maskImage: "radial-gradient(ellipse at center, black 48%, transparent 90%)",
+        WebkitMaskImage: "radial-gradient(ellipse at center, black 48%, transparent 90%)",
       }}
     >
       <svg
-        viewBox="0 0 88 88"
-        className="absolute left-[44px] top-[18px] h-[88px] w-[88px]"
+        viewBox="0 0 264 132"
+        className="absolute inset-0 h-full w-full"
         style={{
-          animation: "bracketSlide 7s ease-in-out infinite",
-          filter: "drop-shadow(0 0 8px rgba(52, 211, 153, 0.88))",
+          filter: "drop-shadow(0 0 8px rgba(52, 211, 153, 0.9))",
         }}
       >
+        <defs>
+          <linearGradient id="mp-snake-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#10b981" />
+            <stop offset="50%" stopColor="#6ee7b7" />
+            <stop offset="100%" stopColor="#34d399" />
+          </linearGradient>
+        </defs>
+        {/* Closed grid-aligned path (perimeter = 528px) traced like Snake */}
         <path
-          d="M 0 0 L 0 44 L 44 44 L 44 88"
+          d="M 44 44 L 132 44 L 132 0 L 220 0 L 220 88 L 132 88 L 132 132 L 44 132 Z"
           fill="none"
-          stroke="#34d399"
-          strokeWidth="1.75"
+          stroke="url(#mp-snake-grad)"
+          strokeWidth="2"
           strokeLinecap="square"
+          strokeLinejoin="miter"
+          strokeDasharray="110 418"
+          style={{
+            animation: "snakeTrace 5.5s linear infinite",
+          }}
         />
       </svg>
     </div>

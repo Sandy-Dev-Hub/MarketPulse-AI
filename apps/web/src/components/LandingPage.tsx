@@ -214,7 +214,7 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 65% 50% at 50% 42%, rgba(6, 9, 8, 0.72) 0%, rgba(6, 9, 8, 0.30) 55%, transparent 80%)",
+              "radial-gradient(ellipse 46% 36% at 50% 42%, rgba(6, 9, 8, 0.62) 0%, rgba(6, 9, 8, 0.22) 55%, transparent 80%)",
           }}
         />
 

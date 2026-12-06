@@ -85,16 +85,12 @@
   }
 }
 
-@keyframes bracketSlide {
-  0%,
+@keyframes snakeTrace {
+  0% {
+    stroke-dashoffset: 0;
+  }
   100% {
-    transform: translate3d(0px, 0px, 0);
-  }
-  33% {
-    transform: translate3d(44px, 0px, 0);
-  }
-  66% {
-    transform: translate3d(44px, 44px, 0);
+    stroke-dashoffset: -528;
   }
 }
 

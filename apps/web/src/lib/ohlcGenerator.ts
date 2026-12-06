@@ -8,6 +8,7 @@ export interface CandleBar {
 
 export interface CandleSource {
   getInitialBars(count: number): CandleBar[];
+  nextBar(prev: CandleBar, stepIndex: number): CandleBar;
   nextTick(prev: CandleBar, stepIndex: number): CandleBar;
 }
 
@@ -54,6 +55,24 @@ export class SeededCandleSource implements CandleSource {
       price = close * 0.85 + 100 * 0.15;
     }
     return bars;
+  }
+
+  nextBar(prev: CandleBar, stepIndex: number): CandleBar {
+    const rand = mulberry32(this.seed + stepIndex * 131);
+    const isUp = rand() < 0.8;
+    const mag = 3.2 + rand() * 7.8;
+    const drift = isUp ? mag : -mag * 0.85;
+    const open = prev.close * 0.85 + 100 * 0.15;
+    const close = Math.max(52, Math.min(148, open + drift));
+    const wickUp = 1.5 + rand() * 4.5;
+    const wickDown = 1.5 + rand() * 4.5;
+    return {
+      open,
+      high: Math.max(open, close) + wickUp,
+      low: Math.min(open, close) - wickDown,
+      close,
+      ghost: rand() < 0.38,
+    };
   }
 
   nextTick(prev: CandleBar, stepIndex: number): CandleBar {

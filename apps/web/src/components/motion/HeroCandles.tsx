@@ -45,6 +45,7 @@ export function HeroCandles({
     let height = 0;
     let dpr = 1;
     let bars: CandleBar[] = [];
+    let barStepIdx = 0;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -54,7 +55,9 @@ export function HeroCandles({
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
       const count = width < 640 ? 18 : width < 1024 ? 26 : 36;
-      bars = source.getInitialBars(count);
+      // Keep 2 extra off-screen buffer bars so continuous scroll never leaves a gap
+      bars = source.getInitialBars(count + 2);
+      barStepIdx = count + 2;
     };
 
     resize();
@@ -74,8 +77,8 @@ export function HeroCandles({
 
     let rafId = 0;
     const startTs = performance.now();
-    let lastTickTs = startTs;
-    let tickStep = 1;
+    let prevFrameTs = startTs;
+    let scrollPx = 0;
     let fpsFrames = 0;
     let fpsLastReport = startTs;
 
@@ -83,8 +86,12 @@ export function HeroCandles({
       rafId = requestAnimationFrame(draw);
 
       if (!inView || document.visibilityState === "hidden") {
+        prevFrameTs = now;
         return;
       }
+
+      const dt = Math.min(0.05, Math.max(0, (now - prevFrameTs) / 1000));
+      prevFrameTs = now;
 
       fpsFrames += 1;
       if (now - fpsLastReport >= 1000) {
@@ -92,12 +99,6 @@ export function HeroCandles({
         canvas.setAttribute("data-fps", String(fps));
         fpsFrames = 0;
         fpsLastReport = now;
-      }
-
-      if (!reducedMotion && now - lastTickTs >= 1200 && bars.length > 0) {
-        const lastIdx = bars.length - 1;
-        bars[lastIdx] = source.nextTick(bars[lastIdx], tickStep++);
-        lastTickTs = now;
       }
 
       const elapsed = now - startTs;
@@ -108,7 +109,21 @@ export function HeroCandles({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
-      if (bars.length === 0) return;
+      if (bars.length < 3) return;
+
+      const visibleCount = bars.length - 2;
+      const step = width / visibleCount;
+      const bodyW = Math.max(7, Math.min(11, step * 0.36));
+
+      // Continuous smooth conveyor scroll (no snap/repeat!)
+      if (!reducedMotion) {
+        scrollPx += dt * 16; // 16px/sec steady flow
+        while (scrollPx >= step) {
+          scrollPx -= step;
+          bars.shift();
+          bars.push(source.nextBar(bars[bars.length - 1], barStepIdx++));
+        }
+      }
 
       let minPrice = Infinity;
       let maxPrice = -Infinity;
@@ -116,20 +131,14 @@ export function HeroCandles({
         if (b.low < minPrice) minPrice = b.low;
         if (b.high > maxPrice) maxPrice = b.high;
       }
-      const pad = Math.max(4, (maxPrice - minPrice) * 0.14);
+      const pad = Math.max(3, (maxPrice - minPrice) * 0.1);
       minPrice -= pad;
       maxPrice += pad;
       const range = Math.max(1, maxPrice - minPrice);
 
-      const step = width / bars.length;
-      const bodyW = Math.max(6, Math.min(10, step * 0.34));
-      // Gentle slow horizontal drift + cursor parallax
-      const driftShift = reducedMotion ? 0 : ((elapsed * 0.008) % step);
       const parallaxShift = reducedMotion ? 0 : pointerRef.current * 10;
-
-      // Floating band inside canvas: top 12%..82% (never touching bottom edge)
-      const bandTop = height * 0.12;
-      const bandHeight = height * 0.7;
+      const bandTop = height * 0.08;
+      const bandHeight = height * 0.78;
 
       for (let i = 0; i < bars.length; i++) {
         const bar = bars[i];
@@ -138,7 +147,9 @@ export function HeroCandles({
             ? 1
             : Math.max(0, Math.min(1, easedBuild * 1.35 - (i / bars.length) * 0.35));
 
-        const x = i * step + step * 0.5 - driftShift + parallaxShift;
+        const x = i * step + step * 0.5 - scrollPx + parallaxShift;
+        if (x < -step || x > width + step) continue;
+
         const mapY = (p: number) =>
           bandTop + bandHeight - ((p - minPrice) / range) * bandHeight * itemProgress;
 
@@ -148,15 +159,15 @@ export function HeroCandles({
         const yClose = mapY(bar.close);
 
         const top = Math.min(yOpen, yClose);
-        const bodyH = Math.max(7, Math.abs(yOpen - yClose));
+        const bodyH = Math.max(12, Math.abs(yOpen - yClose));
 
         // Dim center candles subtly behind the CTA buttons so contrast stays high
         const centerDist = Math.abs(x - width / 2) / (width * 0.5);
-        const centerFade = Math.min(1, 0.16 + centerDist * 0.95);
+        const centerFade = Math.min(1, 0.18 + centerDist * 0.95);
         const isUp = bar.close >= bar.open;
 
         if (bar.ghost) {
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.11 * centerFade})`;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.12 * centerFade})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x, yHigh);
@@ -164,13 +175,12 @@ export function HeroCandles({
           ctx.stroke();
           ctx.strokeRect(x - bodyW / 2, top, bodyW, bodyH);
         } else {
-          // Mostly emerald; muted --loss for down candles
           const color = isUp
-            ? `rgba(52, 211, 153, ${0.9 * centerFade})`
-            : `rgba(251, 113, 133, ${0.52 * centerFade})`;
+            ? `rgba(52, 211, 153, ${0.92 * centerFade})`
+            : `rgba(251, 113, 133, ${0.55 * centerFade})`;
           ctx.strokeStyle = color;
           ctx.fillStyle = color;
-          ctx.lineWidth = 1;
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
           ctx.moveTo(x, yHigh);
           ctx.lineTo(x, yLow);
@@ -201,7 +211,7 @@ export function HeroCandles({
       ref={canvasRef}
       aria-hidden="true"
       data-testid="hero-candles"
-      className={cn("pointer-events-none h-28 w-full sm:h-32", className)}
+      className={cn("pointer-events-none h-36 w-full sm:h-44", className)}
     />
   );
 }
