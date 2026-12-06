@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Geist, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
   variable: "--font-inter-tight",
+});
+
+const geistSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist-sans",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -24,17 +29,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`dark ${interTight.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen antialiased bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <div className="border-b border-amber-500/30 bg-amber-950/30 px-4 py-1.5 text-center text-xs text-amber-200">
-          Educational use only. Not investment advice.
-        </div>
+    <html
+      lang="en"
+      className={`dark ${interTight.variable} ${geistSans.variable} ${jetbrainsMono.variable}`}
+    >
+      <body className="flex min-h-screen flex-col antialiased bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <nav className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
-            <Link href="/" className="text-sm font-semibold tracking-tight text-white">
+            <Link href="/" className="text-sm font-normal tracking-tight text-white">
               MarketPulse <span className="text-[var(--accent-mint)]">AI</span>
             </Link>
-            <div className="flex items-center gap-4 text-xs font-medium text-slate-300">
+            <div className="flex items-center gap-4 text-xs font-medium text-[var(--text-muted)]">
               <Link href="/" className="transition hover:text-[var(--accent-mint)]">
                 Overview
               </Link>
@@ -47,7 +52,10 @@ export default function RootLayout({
             </div>
           </div>
         </nav>
-        {children}
+        <div className="flex-1">{children}</div>
+        <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/60 px-4 py-3 text-center text-xs text-[var(--text-muted)]">
+          Educational use only. Not investment advice.
+        </footer>
       </body>
     </html>
   );
