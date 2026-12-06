@@ -52,7 +52,7 @@ test("checkpointB interactive controls: HowItWorks steps, ModelsTable tabs & See
   await page.goto("/");
 
   // Step 3 click in HowItWorks
-  await page.getByRole("button", { name: /Ask Grounded Copilot/i }).click();
+  await page.getByRole("button", { name: /STEP 3/i }).click();
   await expect(page.getByText(/get_quote\("RELIANCE.NS"\)/)).toBeVisible();
 
   // ModelsTable symbol tab switch + See more details

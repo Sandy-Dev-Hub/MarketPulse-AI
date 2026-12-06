@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 
 interface TickerItem {
@@ -45,51 +46,98 @@ function TickerPill({ item }: { item: TickerItem }) {
 }
 
 /**
- * Section 3 — INTRO + TICKER (Frame 03):
- * Left: wireframe star + "Beyond numbers"; Right: copy; Bottom: 2 opposite-scrolling stock rows.
+ * Section 3 — INTRO + TICKER (Frame 03 & ref3_clip):
+ * Top: giant mint-green scroll-scrubbed sentence;
+ * Left: animated glowing wireframe star + "Beyond numbers"; Right: copy;
+ * Bottom: 2 opposite-scrolling stock rows.
  */
 export function IntroTicker() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [scrollShift, setScrollShift] = useState(0);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    const onScroll = () => {
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const progress = Math.max(-0.5, Math.min(1.5, (vh - rect.top) / (vh + rect.height)));
+      setScrollShift((progress - 0.3) * -220);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <section className="relative overflow-hidden border-b border-[var(--border-subtle)] px-4 py-24 sm:px-6">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12">
-        {/* Left: Particle / Wireframe Star + "Beyond numbers" */}
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden border-b border-[var(--border-subtle)] pb-24 pt-10"
+    >
+      {/* Giant mint-green scroll-scrubbed sentence at top (matches ref3_clip) */}
+      <div
+        aria-hidden="true"
+        className="mb-16 overflow-hidden whitespace-nowrap select-none"
+        style={{
+          maskImage: "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)",
+        }}
+      >
+        <p
+          className="text-5xl font-light tracking-[-0.03em] sm:text-7xl lg:text-8xl"
+          style={{
+            transform: `translate3d(${scrollShift}px, 0, 0)`,
+            background: "linear-gradient(90deg, #34d399 0%, #a7f3d0 55%, #6ee7b7 100%)",
+            WebkitBackgroundClip: "text",
+            color: "transparent",
+          }}
+        >
+          15+ NSE &amp; US equities · 2 years of replayable bars · 4 honest ML models
+        </p>
+      </div>
+
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
+        {/* Left: Animated glowing wireframe star + "Beyond numbers" */}
         <div className="relative flex items-center justify-center py-8 lg:col-span-6">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute h-64 w-64 rounded-full blur-3xl"
-            style={{ background: "rgba(16, 185, 129, 0.16)" }}
+            className="pointer-events-none absolute h-72 w-72 rounded-full blur-3xl animate-pulse"
+            style={{ background: "rgba(52, 211, 153, 0.2)" }}
           />
           <svg
             viewBox="0 0 280 280"
             aria-hidden="true"
-            className="h-64 w-64 opacity-80"
+            className="h-64 w-64 animate-[spin_36s_linear_infinite] motion-reduce:animate-none"
+            style={{ filter: "drop-shadow(0 0 12px rgba(255, 255, 255, 0.35))" }}
           >
-            <g stroke="rgba(255,255,255,0.32)" strokeWidth="1" fill="none">
-              <polygon points="140,20 175,105 260,140 175,175 140,260 105,175 20,140 105,105" />
+            <g stroke="rgba(255,255,255,0.48)" strokeWidth="1.1" fill="none">
+              <polygon points="140,18 176,104 262,140 176,176 140,262 104,176 18,140 104,104" />
               <polygon
                 points="140,42 168,112 238,140 168,168 140,238 112,168 42,140 112,112"
-                stroke="rgba(52, 211, 153, 0.45)"
+                stroke="rgba(110, 231, 183, 0.65)"
               />
-              <line x1="140" y1="20" x2="140" y2="260" strokeOpacity="0.22" />
-              <line x1="20" y1="140" x2="260" y2="140" strokeOpacity="0.22" />
-              <line x1="55" y1="55" x2="225" y2="225" strokeOpacity="0.22" />
-              <line x1="225" y1="55" x2="55" y2="225" strokeOpacity="0.22" />
+              <line x1="140" y1="18" x2="140" y2="262" strokeOpacity="0.28" />
+              <line x1="18" y1="140" x2="262" y2="140" strokeOpacity="0.28" />
+              <line x1="55" y1="55" x2="225" y2="225" strokeOpacity="0.28" />
+              <line x1="225" y1="55" x2="55" y2="225" strokeOpacity="0.28" />
             </g>
             {[
-              [140, 20],
-              [260, 140],
-              [140, 260],
-              [20, 140],
-              [175, 105],
-              [105, 175],
+              [140, 18],
+              [262, 140],
+              [140, 262],
+              [18, 140],
+              [176, 104],
+              [104, 176],
+              [176, 176],
+              [104, 104],
             ].map(([cx, cy], i) => (
-              <circle
-                key={i}
-                cx={cx}
-                cy={cy}
-                r="2.2"
-                fill="#a7f3d0"
-              />
+              <circle key={i} cx={cx} cy={cy} r="2.6" fill="#ffffff" />
             ))}
           </svg>
           <div className="absolute text-center">
@@ -119,15 +167,14 @@ export function IntroTicker() {
         </div>
       </div>
 
-      {/* Bottom: Dual opposite-scrolling ticker rows (pause on hover; static on reduced motion) */}
-      <div className="mt-16 space-y-3">
+      {/* Bottom: Dual opposite-scrolling ticker rows */}
+      <div className="mt-16 space-y-3 px-4 sm:px-6">
         <div className="mx-auto flex max-w-6xl justify-end">
           <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
             Sample data
           </span>
         </div>
 
-        {/* Animated marquee (hidden under prefers-reduced-motion) */}
         <div className="group space-y-3 overflow-hidden motion-reduce:hidden">
           <div
             className="flex w-max gap-3 group-hover:[animation-play-state:paused]"
@@ -147,7 +194,6 @@ export function IntroTicker() {
           </div>
         </div>
 
-        {/* Static accessible fallback for prefers-reduced-motion */}
         <div className="hidden flex-wrap justify-center gap-2 motion-reduce:flex">
           {[...ROW_TOP, ...ROW_BOTTOM].map((item) => (
             <TickerPill key={item.symbol} item={item} />
