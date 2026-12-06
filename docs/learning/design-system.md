@@ -67,7 +67,12 @@ On the landing page (`LandingPage.tsx`), the **"How MarketPulse thinks"** sectio
 - **Deterministic Canvas Candles (`HeroCandles.tsx` + `ohlcGenerator.ts`):** Uses a seeded Mulberry32 PRNG behind a `CandleSource` interface (ready to swap in `ReplayProvider` later). Draws ~36 sparse candles floating in a `60–72%` hero height band (`--accent-mint` up, muted `--loss` down, ~38% ghosted outlines) with `requestAnimationFrame`, capped `DPR <= 2`, slow horizontal drift + cursor parallax, and pauses when off-screen or hidden.
 - **Single Unified Nav (`TopNav.tsx`):** One shared top bar across all routes (logo left, centered glass pill nav with `"Soon"` badges on unbuilt routes, right CTAs) with the hero bleeding seamlessly behind it via `-mt-16 pt-20`.
 
-## 10. Performance & Accessibility Trade-Offs
+## 10. Checkpoint B Patterns: Marquees & Spotlight Dimming
+- **Dual-Direction Marquees (`IntroTicker.tsx`):** Two ticker rows duplicate their item list (`[...ROW, ...ROW]`) and translate `-50%` on the X-axis (`marqueeLeft` / `marqueeRight`) for a seamless infinite loop. Hovering pauses the animation (`group-hover:[animation-play-state:paused]`), and `motion-reduce:hidden` swaps in a clean static wrapped list for `prefers-reduced-motion`.
+- **Spotlight Dimming (`ModulesGrid.tsx`):** Tracking `hoveredNum` in React state lets all non-hovered sibling cards dim smoothly to `opacity-45` while the focused/hovered card elevates with `--border-glow`—drawing attention without layout shift.
+- **Single-Source Project Facts (`lib/projectFacts.ts`):** All headline stats (`7` modules, `4+1` models, `3` data modes, `2` markets) live in one typed module so marketing numbers cannot drift from actual deliverables.
+
+## 11. Performance & Accessibility Trade-Offs
 - **Off-screen pausing:** `RibbonField` uses `IntersectionObserver` to set `animationPlayState: "paused"` when scrolled out of view.
 - **Mobile fallback:** On `<768px` (`md:hidden`), SVG filters are replaced by a lightweight static CSS radial gradient to save battery.
 - **`prefers-reduced-motion`:** `globals.css` collapses all animation/transition durations to `0.01ms` when the user enables reduced motion in OS settings.

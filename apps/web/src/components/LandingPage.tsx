@@ -1,19 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Activity,
-  ArrowDown,
-  ArrowRight,
-  Bot,
-  BrainCircuit,
-  CandlestickChart as CandleIcon,
-  Clock,
-  Newspaper,
-  PieChart,
-  Radar,
-} from "lucide-react";
+import { Activity, ArrowDown, ArrowRight } from "lucide-react";
 import { FloatingMetric, LiveNumberField } from "@/components/design/LiveNumberField";
 import { RadialGlow } from "@/components/design/RadialGlow";
 import { SparkleFrame } from "@/components/design/SparkleFrame";
@@ -21,76 +10,16 @@ import { AuroraCones } from "@/components/motion/AuroraCones";
 import { BlurRevealHeadline } from "@/components/motion/BlurRevealHeadline";
 import { HeroCandles } from "@/components/motion/HeroCandles";
 import { HeroGridBracket } from "@/components/motion/HeroGridBracket";
+import { ByTheNumbers } from "@/components/sections/ByTheNumbers";
+import { HowItWorks } from "@/components/sections/HowItWorks";
+import { IntroTicker } from "@/components/sections/IntroTicker";
+import { ModelsTableSection } from "@/components/sections/ModelsTableSection";
+import { ModulesGrid } from "@/components/sections/ModulesGrid";
 import { api } from "@/lib/api";
 
 const HERO_LINES = [
   [{ text: "Beyond" }, { text: "Numbers." }],
   [{ text: "Into" }, { text: "Intelligence.", highlight: true }],
-];
-
-const STORY_STEPS = [
-  {
-    step: "01",
-    title: "Data",
-    subtitle: "Unified Strategy Pattern",
-    body: "Live Finnhub WebSockets, delayed yfinance quotes, and deterministic PostgreSQL replay all flow through one MarketDataProvider contract with UTC timestamps.",
-  },
-  {
-    step: "02",
-    title: "Models",
-    subtitle: "Honest Walk-Forward ML",
-    body: "Lagged technical indicators feed Linear Regression, ARIMA, and XGBoost inside chronological TimeSeriesSplit folds—benchmarked against a naive baseline with zero future leakage.",
-  },
-  {
-    step: "03",
-    title: "Anomalies",
-    subtitle: "Statistical + Isolation Radar",
-    body: "Rolling Z-scores and Isolation Forests scan returns, volume ratios, and volatility to flag unusual market regimes and jump charts straight to the event.",
-  },
-  {
-    step: "04",
-    title: "Copilot",
-    subtitle: "Tool Calls + pgvector RAG",
-    body: "Every number is computed by Python tools; news context comes from pgvector similarity search. Responses cite timestamps, hedge claims, and refuse buy/sell advice.",
-  },
-];
-
-const FEATURES = [
-  {
-    title: "Market Dashboard",
-    desc: "Live index strip, candlesticks, sector heatmap, and gainers/losers.",
-    icon: CandleIcon,
-  },
-  {
-    title: "ML Forecasting Lab",
-    desc: "Walk-forward return models with scenario bands & naive baseline.",
-    icon: BrainCircuit,
-  },
-  {
-    title: "News & FinBERT Sentiment",
-    desc: "Batch NLP scoring plus +1d/+3d event-study return averages.",
-    icon: Newspaper,
-  },
-  {
-    title: "Anomaly Radar",
-    desc: "Ranked Z-score & Isolation Forest alerts with evidence breakdowns.",
-    icon: Radar,
-  },
-  {
-    title: "Market Time Machine",
-    desc: "Play, pause, seek, and speed-replay historical sessions as if live.",
-    icon: Clock,
-  },
-  {
-    title: "AI Copilot",
-    desc: "Grounded function-calling assistant with evidence chips & citations.",
-    icon: Bot,
-  },
-  {
-    title: "Virtual Portfolio",
-    desc: "Paper trading, risk scanner, correlation matrix, and what-if shocks.",
-    icon: PieChart,
-  },
 ];
 
 const TECH_STACK = [
@@ -107,11 +36,9 @@ const TECH_STACK = [
 export function LandingPage() {
   const [floatingNumbers, setFloatingNumbers] = useState<FloatingMetric[] | undefined>(undefined);
   const [shockPct, setShockPct] = useState<number>(0);
-  const [activeStory, setActiveStory] = useState<number>(0);
   const [introComplete, setIntroComplete] = useState<boolean>(false);
   const [headlineRevealed, setHeadlineRevealed] = useState<boolean>(false);
   const [pointerOffsetX, setPointerOffsetX] = useState<number>(0);
-  const storyRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const completeIntro = useCallback(() => {
     setHeadlineRevealed(true);
@@ -170,32 +97,13 @@ export function LandingPage() {
     };
   }, []);
 
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number(entry.target.getAttribute("data-story-index"));
-            if (!Number.isNaN(idx)) setActiveStory(idx);
-          }
-        }
-      },
-      { threshold: 0.55 }
-    );
-    storyRefs.current.forEach((el) => {
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, []);
-
   const basePortfolio = 1_000_000;
   const shockedValue = Math.round(basePortfolio * (1 + shockPct / 100));
   const shockDelta = shockedValue - basePortfolio;
 
   return (
     <div className="relative overflow-x-clip">
-      {/* 1. CHECKPOINT A HERO (matches reference frame 01) */}
+      {/* 1. HERO (matches reference frame 01) */}
       <section
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
@@ -234,7 +142,6 @@ export function LandingPage() {
           }}
         />
 
-        {/* Skip Intro control (only while 2s intro is active) */}
         {!introComplete && (
           <div className="relative z-20 mx-auto flex w-full max-w-7xl justify-end px-4 sm:px-6">
             <button
@@ -247,7 +154,6 @@ export function LandingPage() {
           </div>
         )}
 
-        {/* Upper-Center: Grid + Glowing L-Bracket ABOVE headline, Tagline Pill, 2-Line Headline & CTAs */}
         <div className="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
           <HeroGridBracket className="mb-1" />
 
@@ -282,12 +188,10 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Floating Candle Band at ~60-72% hero height (not touching bottom edge) */}
         <div className="relative z-10 mt-4 mb-10 w-full">
           <HeroCandles introComplete={introComplete} pointerOffsetX={pointerOffsetX} />
         </div>
 
-        {/* Unclipped Vertical "Scroll to explore" Cue */}
         <a
           href="#how-it-thinks"
           aria-label="Scroll to explore"
@@ -298,79 +202,23 @@ export function LandingPage() {
         </a>
       </section>
 
-      {/* Placeholder lower sections (Checkpoint B & C will replace/expand these) */}
-      <section
-        id="how-it-thinks"
-        className="relative border-b border-[var(--border-subtle)] px-4 py-20 sm:px-6"
-      >
-        <div className="relative z-10 mx-auto max-w-5xl">
-          <div className="text-center">
-            <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent-mint)]">
-              System Pipeline
-            </p>
-            <h2 className="hero-glow-text mt-2 text-3xl font-light tracking-[-0.025em] text-white sm:text-4xl">
-              How MarketPulse thinks
-            </h2>
-          </div>
+      {/* 2. BY THE NUMBERS (Frame 02) */}
+      <ByTheNumbers />
 
-          <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-4">
-            {STORY_STEPS.map((st, idx) => {
-              const active = activeStory === idx;
-              return (
-                <div
-                  key={st.step}
-                  ref={(el) => {
-                    storyRefs.current[idx] = el;
-                  }}
-                  data-story-index={idx}
-                  onMouseEnter={() => setActiveStory(idx)}
-                  className={`rounded-2xl border p-5 backdrop-blur-md transition-all duration-300 ${
-                    active
-                      ? "border-[var(--border-glow)] bg-emerald-500/[0.08] shadow-[0_0_24px_rgba(16,185,129,0.14)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-glass)]"
-                  }`}
-                >
-                  <div className="font-mono text-xs text-[var(--accent-mint)]">{st.step}</div>
-                  <h3 className="mt-1 text-lg font-light text-white">{st.title}</h3>
-                  <div className="text-[11px] text-[var(--text-muted)]">{st.subtitle}</div>
-                  <p className="mt-3 text-xs leading-relaxed text-slate-300">{st.body}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      {/* 3. INTRO + TICKER (Frame 03) */}
+      <IntroTicker />
 
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent-mint)]">
-            Core Deliverables
-          </p>
-          <h2 className="hero-glow-text mt-2 text-3xl font-light tracking-[-0.025em] text-white sm:text-4xl">
-            Seven Modules. One Terminal.
-          </h2>
-        </div>
+      {/* 4. HOW IT WORKS (Frames 05 & 06) */}
+      <HowItWorks />
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feat) => {
-            const Icon = feat.icon;
-            return (
-              <div
-                key={feat.title}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] p-5 backdrop-blur-md transition hover:border-[var(--border-glow)]"
-              >
-                <div className="flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 text-[var(--accent-mint)]" />
-                  <h3 className="text-base font-normal text-white">{feat.title}</h3>
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-muted)]">{feat.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {/* 6. MODULES 4+3 SPOTLIGHT (Frames 08 & 12) */}
+      <ModulesGrid />
 
-      <section className="relative mx-auto max-w-4xl px-4 pb-20 sm:px-6">
+      {/* 7. MODELS TABLE (Frames 09 & 10) */}
+      <ModelsTableSection />
+
+      {/* 13. WHAT-IF TEASER */}
+      <section className="relative mx-auto max-w-4xl px-4 py-20 sm:px-6">
         <RadialGlow className="-bottom-6 left-1/2 h-40 w-3/4 -translate-x-1/2" />
         <SparkleFrame>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -424,6 +272,7 @@ export function LandingPage() {
         </SparkleFrame>
       </section>
 
+      {/* Architecture & Tech Stack Strip */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-6xl space-y-5 text-center">
           <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
