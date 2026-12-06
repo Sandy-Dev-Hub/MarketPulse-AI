@@ -23,7 +23,7 @@ function mulberry32(seed: number): () => number {
 
 /**
  * Deterministic mock OHLC generator so every reload produces identical candles.
- * Implements CandleSource so ReplayProvider can drop in seamlessly later.
+ * Mostly emerald up-candles with ~38% faint ghost outlines and muted down-candles.
  */
 export class SeededCandleSource implements CandleSource {
   private readonly seed: number;
@@ -38,25 +38,28 @@ export class SeededCandleSource implements CandleSource {
     let price = 100;
 
     for (let i = 0; i < count; i++) {
-      const drift = (rand() - 0.48) * 6.5;
+      // Bias slightly upward so ~80% of solid candles are emerald like frame 01
+      const isUp = rand() < 0.8;
+      const mag = 2.2 + rand() * 5.2;
+      const drift = isUp ? mag : -mag * 0.85;
       const open = price;
-      const close = Math.max(45, Math.min(165, open + drift));
-      const wickUp = rand() * 5.5;
-      const wickDown = rand() * 5.5;
+      const close = Math.max(55, Math.min(145, open + drift));
+      const wickUp = 1.0 + rand() * 3.2;
+      const wickDown = 1.0 + rand() * 3.2;
       const high = Math.max(open, close) + wickUp;
       const low = Math.min(open, close) - wickDown;
-      // ~35% subtle ghosted candles like the reference rhythm
-      const ghost = rand() < 0.35;
+      const ghost = rand() < 0.38;
       bars.push({ open, high, low, close, ghost });
-      price = close;
+      // Keep vertical band centered around 95-115 so candles float cleanly in 60-72% band
+      price = close * 0.85 + 100 * 0.15;
     }
     return bars;
   }
 
   nextTick(prev: CandleBar, stepIndex: number): CandleBar {
     const rand = mulberry32(this.seed + stepIndex * 97);
-    const delta = (rand() - 0.49) * 3.8;
-    const close = Math.max(45, Math.min(165, prev.close + delta));
+    const delta = (rand() - 0.46) * 3.2;
+    const close = Math.max(55, Math.min(145, prev.close + delta));
     return {
       open: prev.open,
       high: Math.max(prev.high, close),

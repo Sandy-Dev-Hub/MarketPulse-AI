@@ -5,8 +5,7 @@ import Link from "next/link";
 import {
   Activity,
   ArrowDown,
-  ArrowDownRight,
-  ArrowUpRight,
+  ArrowRight,
   Bot,
   BrainCircuit,
   CandlestickChart as CandleIcon,
@@ -15,7 +14,6 @@ import {
   PieChart,
   Radar,
 } from "lucide-react";
-import { GlowButton } from "@/components/design/GlowButton";
 import { FloatingMetric, LiveNumberField } from "@/components/design/LiveNumberField";
 import { RadialGlow } from "@/components/design/RadialGlow";
 import { SparkleFrame } from "@/components/design/SparkleFrame";
@@ -25,33 +23,9 @@ import { HeroCandles } from "@/components/motion/HeroCandles";
 import { HeroGridBracket } from "@/components/motion/HeroGridBracket";
 import { api } from "@/lib/api";
 
-interface IndexQuote {
-  label: string;
-  symbol: string;
-  points: number;
-  changePct: number;
-}
-
-const SAMPLE_INDICES: IndexQuote[] = [
-  { label: "NIFTY 50", symbol: "^NSEI", points: 24677.8, changePct: 0.64 },
-  { label: "SENSEX", symbol: "^BSESN", points: 81709.12, changePct: 0.58 },
-  { label: "NASDAQ", symbol: "^IXIC", points: 19859.77, changePct: 0.81 },
-  { label: "S&P 500", symbol: "^GSPC", points: 6090.27, changePct: -0.19 },
-];
-
-const HERO_WORDS = [
-  { text: "Beyond" },
-  { text: "Numbers." },
-  { text: "Into" },
-  { text: "Intelligence.", highlight: true },
-];
-
-const HERO_NAV_ITEMS: { label: string; href?: string; soon?: boolean }[] = [
-  { label: "Overview", href: "/" },
-  { label: "Lab", href: "/forecast" },
-  { label: "Radar", soon: true },
-  { label: "Time Machine", soon: true },
-  { label: "Copilot", soon: true },
+const HERO_LINES = [
+  [{ text: "Beyond" }, { text: "Numbers." }],
+  [{ text: "Into" }, { text: "Intelligence.", highlight: true }],
 ];
 
 const STORY_STEPS = [
@@ -59,13 +33,13 @@ const STORY_STEPS = [
     step: "01",
     title: "Data",
     subtitle: "Unified Strategy Pattern",
-    body: "Live Finnhub WebSockets, delayed yfinance quotes, and deterministic SQLite/Postgres replay all flow through one MarketDataProvider contract with UTC timestamps.",
+    body: "Live Finnhub WebSockets, delayed yfinance quotes, and deterministic PostgreSQL replay all flow through one MarketDataProvider contract with UTC timestamps.",
   },
   {
     step: "02",
     title: "Models",
     subtitle: "Honest Walk-Forward ML",
-    body: "Causal indicators feed Ridge, ARIMA, and XGBoost inside chronological TimeSeriesSplit folds—benchmarked against a naive baseline with zero future leakage.",
+    body: "Lagged technical indicators feed Linear Regression, ARIMA, and XGBoost inside chronological TimeSeriesSplit folds—benchmarked against a naive baseline with zero future leakage.",
   },
   {
     step: "03",
@@ -126,14 +100,12 @@ const TECH_STACK = [
   "FastAPI (Python)",
   "PostgreSQL + pgvector",
   "Redis Cache",
-  "scikit-learn + XGBoost + ARIMA",
+  "Linear Regression + XGBoost + ARIMA",
   "ProsusAI/finbert",
 ];
 
 export function LandingPage() {
-  const [indices, setIndices] = useState<IndexQuote[]>(SAMPLE_INDICES);
   const [floatingNumbers, setFloatingNumbers] = useState<FloatingMetric[] | undefined>(undefined);
-  const [asOf, setAsOf] = useState<string>("Sample replay snapshot");
   const [shockPct, setShockPct] = useState<number>(0);
   const [activeStory, setActiveStory] = useState<number>(0);
   const [introComplete, setIntroComplete] = useState<boolean>(false);
@@ -151,7 +123,6 @@ export function LandingPage() {
     }
   }, []);
 
-  // 2-second skippable opening intro (remembers "seen" in sessionStorage)
   useEffect(() => {
     let seen = false;
     try {
@@ -179,36 +150,21 @@ export function LandingPage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.allSettled([
-      api.getQuote("^NSEI", "REPLAY"),
-      api.getQuote("^BSESN", "REPLAY"),
-      api.getQuote("^IXIC", "REPLAY"),
-      api.getQuote("^GSPC", "REPLAY"),
-      api.getGainersLosers("ALL", 2),
-    ]).then(([nsei, bsesn, ixic, gspc, movers]) => {
-      if (cancelled) return;
-      const next = [...SAMPLE_INDICES];
-      const quotes = [nsei, bsesn, ixic, gspc];
-      quotes.forEach((res, idx) => {
-        if (res.status === "fulfilled") {
-          next[idx] = { ...next[idx], points: res.value.price };
-          setAsOf(res.value.as_of.slice(0, 19).replace("T", " ") + " UTC");
-        }
-      });
-      setIndices(next);
-
-      if (movers.status === "fulfilled" && movers.value.gainers.length > 0) {
-        const g0 = movers.value.gainers[0];
-        const g1 = movers.value.gainers[1] ?? g0;
-        const l0 = movers.value.losers[0] ?? g0;
+    api
+      .getGainersLosers("ALL", 2)
+      .then((movers) => {
+        if (cancelled || movers.gainers.length === 0) return;
+        const g0 = movers.gainers[0];
+        const g1 = movers.gainers[1] ?? g0;
+        const l0 = movers.losers[0] ?? g0;
         setFloatingNumbers([
-          { id: "f1", label: g0.symbol, value: g0.change_pct, unit: "%", tier: "fg", top: "18%", left: "76%" },
-          { id: "f2", label: l0.symbol, value: l0.change_pct, unit: "%", tier: "fg", top: "58%", left: "80%" },
-          { id: "f3", label: g1.symbol, value: g1.change_pct, unit: "%", tier: "mid", top: "20%", left: "6%" },
-          { id: "f4", label: "RSI", value: 62.4, unit: "", tier: "bg", top: "56%", left: "8%" },
+          { id: "f1", label: g0.symbol, value: g0.change_pct, unit: "%", tier: "fg", top: "18%", left: "78%" },
+          { id: "f2", label: l0.symbol, value: l0.change_pct, unit: "%", tier: "fg", top: "52%", left: "80%" },
+          { id: "f3", label: g1.symbol, value: g1.change_pct, unit: "%", tier: "mid", top: "22%", left: "6%" },
+          { id: "f4", label: "RSI", value: 62.4, unit: "", tier: "bg", top: "52%", left: "8%" },
         ]);
-      }
-    });
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -239,7 +195,7 @@ export function LandingPage() {
 
   return (
     <div className="relative overflow-x-clip">
-      {/* 1. CHECKPOINT 1 HERO: Aurora + Grid/L-Bracket + Blur Headline + Nav Pill + Bottom Candles */}
+      {/* 1. CHECKPOINT A HERO (matches reference frame 01) */}
       <section
         onMouseMove={(e) => {
           const rect = e.currentTarget.getBoundingClientRect();
@@ -247,128 +203,86 @@ export function LandingPage() {
           setPointerOffsetX(norm);
         }}
         onMouseLeave={() => setPointerOffsetX(0)}
-        className="relative flex min-h-[680px] w-full flex-col justify-between overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] pt-6"
+        className="relative -mt-16 flex min-h-[760px] w-full flex-col justify-between overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] pt-20 pb-12"
       >
         <AuroraCones />
-        <HeroGridBracket />
         <LiveNumberField items={floatingNumbers} />
 
-        {/* Top-center Glass Nav Pill + Skip Intro button */}
-        <div className="relative z-20 mx-auto flex w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="hidden w-24 sm:block" />
-          <nav
-            aria-label="Terminal sections"
-            className="mx-auto flex flex-wrap items-center justify-center gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 backdrop-blur-md"
-          >
-            {HERO_NAV_ITEMS.map((item) =>
-              item.soon ? (
-                <span
-                  key={item.label}
-                  aria-disabled="true"
-                  className="inline-flex cursor-not-allowed items-center gap-1 rounded-full px-3 py-1 text-[11px] text-slate-500"
-                >
-                  {item.label}
-                  <span className="rounded-full bg-white/[0.06] px-1.5 py-0.2 text-[9px] uppercase tracking-wider text-slate-400">
-                    Soon
-                  </span>
-                </span>
-              ) : (
-                <Link
-                  key={item.label}
-                  href={item.href ?? "/"}
-                  className="rounded-full px-3 py-1 text-[11px] font-medium text-slate-200 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
-                >
-                  {item.label}
-                </Link>
-              )
-            )}
-          </nav>
-          <div className="flex w-24 justify-end">
-            {!introComplete && (
-              <button
-                type="button"
-                onClick={completeIntro}
-                className="whitespace-nowrap rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] text-[var(--text-muted)] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
-              >
-                Skip intro
-              </button>
-            )}
-          </div>
-        </div>
+        {/* Subtle dark scrim behind headline & badge so WCAG AA contrast is preserved */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 50% at 50% 42%, rgba(6, 9, 8, 0.72) 0%, rgba(6, 9, 8, 0.30) 55%, transparent 80%)",
+          }}
+        />
 
-        {/* Center Headline, Subtitle, CTAs & Index Strip */}
-        <div className="relative z-20 mx-auto mt-10 flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#060908]/80 px-3.5 py-1 text-[11px] text-[var(--text-muted)] backdrop-blur-md">
+        {/* Skip Intro control (only while 2s intro is active) */}
+        {!introComplete && (
+          <div className="relative z-20 mx-auto flex w-full max-w-7xl justify-end px-4 sm:px-6">
+            <button
+              type="button"
+              onClick={completeIntro}
+              className="whitespace-nowrap rounded-full border border-white/15 bg-black/50 px-2.5 py-1 text-[10px] text-[var(--text-muted)] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
+            >
+              Skip intro
+            </button>
+          </div>
+        )}
+
+        {/* Upper-Center: Grid + Glowing L-Bracket ABOVE headline, Tagline Pill, 2-Line Headline & CTAs */}
+        <div className="relative z-20 mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
+          <HeroGridBracket className="mb-1" />
+
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[#060908]/85 px-3.5 py-1 text-[11px] text-[var(--text-muted)] backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-mint)]" />
-            <span>
-              Data as of {asOf} | Mode: <strong className="text-[var(--accent-mint)]">REPLAY</strong> · Sample data
-            </span>
+            <span>Replay session · 2026-12-04 · Sample data</span>
           </div>
 
-          <BlurRevealHeadline words={HERO_WORDS} revealed={headlineRevealed} />
+          <BlurRevealHeadline lines={HERO_LINES} revealed={headlineRevealed} />
 
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
-            An AI-powered financial intelligence terminal for Indian (NSE) and US equities—combining
-            walk-forward forecasting, FinBERT sentiment, anomaly detection, and a grounded Copilot.
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+            Financial intelligence for Indian and US equities—walk-forward forecasting, FinBERT
+            sentiment, anomaly radar, and a grounded Copilot.
           </p>
 
-          <div className="mt-6 flex flex-wrap justify-center gap-3 rounded-full border border-white/10 bg-[#060908]/85 p-1.5 backdrop-blur-md">
-            <Link href="/forecast">
-              <GlowButton variant="holographic">Open terminal</GlowButton>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/forecast"
+              className="inline-flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-5 pr-2 text-xs font-medium text-[#060908] shadow-[0_0_24px_rgba(255,255,255,0.28)] transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
+            >
+              <span>Open terminal</span>
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-mint)] text-[#060908]">
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
             </Link>
-            <a href="#how-it-thinks">
-              <GlowButton variant="emerald">Watch replay demo</GlowButton>
+            <a
+              href="#how-it-thinks"
+              className="inline-flex items-center rounded-full border border-white/20 bg-[#060908]/75 px-5 py-2 text-xs font-medium text-white backdrop-blur-md transition hover:border-[var(--border-glow)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
+            >
+              Watch replay demo
             </a>
           </div>
-
-          {/* Live Index Strip (points only, no currency symbol) */}
-          <div className="mt-8 grid w-full max-w-3xl grid-cols-2 gap-2.5 sm:grid-cols-4">
-            {indices.map((idx) => {
-              const pos = idx.changePct >= 0;
-              return (
-                <div
-                  key={idx.symbol}
-                  className="rounded-xl border border-[var(--border-subtle)] bg-[#060908]/80 px-3 py-2 text-left backdrop-blur-md"
-                >
-                  <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                    <span>{idx.label}</span>
-                    <span className="font-mono">{idx.symbol}</span>
-                  </div>
-                  <div className="mt-0.5 font-mono tabular-nums text-sm font-medium text-white">
-                    {idx.points.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                  </div>
-                  <div
-                    className="mt-0.5 inline-flex items-center gap-0.5 font-mono tabular-nums text-[11px]"
-                    style={{ color: pos ? "var(--accent-mint)" : "var(--loss)" }}
-                  >
-                    {pos ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                    {pos ? "+" : ""}
-                    {idx.changePct.toFixed(2)}%
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
-        {/* Bottom Candlestick Row + Vertical "Scroll to explore" cue */}
-        <div className="relative z-10 mt-6 w-full">
+        {/* Floating Candle Band at ~60-72% hero height (not touching bottom edge) */}
+        <div className="relative z-10 mt-4 mb-10 w-full">
           <HeroCandles introComplete={introComplete} pointerOffsetX={pointerOffsetX} />
-          <a
-            href="#how-it-thinks"
-            aria-label="Scroll to explore"
-            className="absolute bottom-4 right-4 hidden items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] transition hover:text-[var(--accent-mint)] sm:inline-flex"
-            style={{ writingMode: "vertical-rl" }}
-          >
-            Scroll to explore <ArrowDown className="h-3 w-3" />
-          </a>
         </div>
+
+        {/* Unclipped Vertical "Scroll to explore" Cue */}
+        <a
+          href="#how-it-thinks"
+          aria-label="Scroll to explore"
+          className="absolute bottom-6 right-6 z-20 hidden items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)] transition hover:text-[var(--accent-mint)] sm:inline-flex"
+          style={{ writingMode: "vertical-rl" }}
+        >
+          Scroll to explore <ArrowDown className="h-3 w-3" />
+        </a>
       </section>
 
-      {/* 2. "How MarketPulse thinks" (Checkpoint 2 will upgrade this to the 3D grid floor) */}
+      {/* Placeholder lower sections (Checkpoint B & C will replace/expand these) */}
       <section
         id="how-it-thinks"
         className="relative border-b border-[var(--border-subtle)] px-4 py-20 sm:px-6"
@@ -411,7 +325,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3. Seven Glass Feature Cards (Checkpoint 3 will restyle + add GlassTable) */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.2em] text-[var(--accent-mint)]">
@@ -441,7 +354,6 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 4. Interactive What-If Simulator Teaser */}
       <section className="relative mx-auto max-w-4xl px-4 pb-20 sm:px-6">
         <RadialGlow className="-bottom-6 left-1/2 h-40 w-3/4 -translate-x-1/2" />
         <SparkleFrame>
@@ -496,13 +408,12 @@ export function LandingPage() {
         </SparkleFrame>
       </section>
 
-      {/* 5. Architecture & Tech Stack Strip */}
       <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 px-4 py-12 sm:px-6">
         <div className="mx-auto max-w-6xl space-y-5 text-center">
           <div className="flex items-center justify-center gap-2 text-xs text-[var(--text-muted)]">
             <Activity className="h-3.5 w-3.5 text-[var(--accent-mint)]" />
             <span className="font-mono">
-              Provider (Live | Delayed | Replay) → Ingestion → Postgres + pgvector + Redis → FastAPI → Next.js + Copilot
+              Provider (Live | Delayed | Replay) → Ingestion → PostgreSQL + pgvector + Redis → FastAPI → Next.js + Copilot
             </span>
           </div>
           <div className="flex flex-wrap justify-center gap-2">

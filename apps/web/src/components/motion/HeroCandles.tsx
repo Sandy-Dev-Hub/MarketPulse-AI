@@ -53,7 +53,7 @@ export function HeroCandles({
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.floor(width * dpr));
       canvas.height = Math.max(1, Math.floor(height * dpr));
-      const count = width < 640 ? 20 : width < 1024 ? 30 : 42;
+      const count = width < 640 ? 18 : width < 1024 ? 26 : 36;
       bars = source.getInitialBars(count);
     };
 
@@ -94,7 +94,6 @@ export function HeroCandles({
         fpsLastReport = now;
       }
 
-      // Live tick update on rightmost active candle every 1.2s
       if (!reducedMotion && now - lastTickTs >= 1200 && bars.length > 0) {
         const lastIdx = bars.length - 1;
         bars[lastIdx] = source.nextTick(bars[lastIdx], tickStep++);
@@ -111,48 +110,53 @@ export function HeroCandles({
 
       if (bars.length === 0) return;
 
-      // Auto-fit price range to the generated bars so candle bodies have bold 14-38px height
       let minPrice = Infinity;
       let maxPrice = -Infinity;
       for (const b of bars) {
         if (b.low < minPrice) minPrice = b.low;
         if (b.high > maxPrice) maxPrice = b.high;
       }
-      const pad = Math.max(4, (maxPrice - minPrice) * 0.12);
+      const pad = Math.max(4, (maxPrice - minPrice) * 0.14);
       minPrice -= pad;
       maxPrice += pad;
       const range = Math.max(1, maxPrice - minPrice);
+
       const step = width / bars.length;
-      const bodyW = Math.max(5, Math.min(10, step * 0.42));
-      const parallaxShift = reducedMotion ? 0 : pointerRef.current * 8;
+      const bodyW = Math.max(6, Math.min(10, step * 0.34));
+      // Gentle slow horizontal drift + cursor parallax
+      const driftShift = reducedMotion ? 0 : ((elapsed * 0.008) % step);
+      const parallaxShift = reducedMotion ? 0 : pointerRef.current * 10;
+
+      // Floating band inside canvas: top 12%..82% (never touching bottom edge)
+      const bandTop = height * 0.12;
+      const bandHeight = height * 0.7;
 
       for (let i = 0; i < bars.length; i++) {
         const bar = bars[i];
-        // Stagger left-to-right slightly during initial build-in
         const itemProgress =
           easedBuild >= 1
             ? 1
-            : Math.max(0, Math.min(1, (easedBuild * 1.35) - (i / bars.length) * 0.35));
+            : Math.max(0, Math.min(1, easedBuild * 1.35 - (i / bars.length) * 0.35));
 
-        const x = i * step + step * 0.5 + parallaxShift;
-        const baseY = height - 8;
-        const usableH = height - 18;
-        const yHigh = baseY - ((bar.high - minPrice) / range) * usableH * itemProgress;
-        const yLow = baseY - ((bar.low - minPrice) / range) * usableH * itemProgress;
-        const yOpen = baseY - ((bar.open - minPrice) / range) * usableH * itemProgress;
-        const yClose = baseY - ((bar.close - minPrice) / range) * usableH * itemProgress;
+        const x = i * step + step * 0.5 - driftShift + parallaxShift;
+        const mapY = (p: number) =>
+          bandTop + bandHeight - ((p - minPrice) / range) * bandHeight * itemProgress;
+
+        const yHigh = mapY(bar.high);
+        const yLow = mapY(bar.low);
+        const yOpen = mapY(bar.open);
+        const yClose = mapY(bar.close);
 
         const top = Math.min(yOpen, yClose);
-        const rawH = Math.abs(yOpen - yClose);
-        const bodyH = Math.max(6, rawH);
+        const bodyH = Math.max(7, Math.abs(yOpen - yClose));
 
         // Dim center candles subtly behind the CTA buttons so contrast stays high
         const centerDist = Math.abs(x - width / 2) / (width * 0.5);
-        const centerFade = Math.min(1, 0.22 + centerDist * 0.95);
+        const centerFade = Math.min(1, 0.16 + centerDist * 0.95);
         const isUp = bar.close >= bar.open;
 
         if (bar.ghost) {
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.1 * centerFade})`;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.11 * centerFade})`;
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x, yHigh);
@@ -160,12 +164,13 @@ export function HeroCandles({
           ctx.stroke();
           ctx.strokeRect(x - bodyW / 2, top, bodyW, bodyH);
         } else {
+          // Mostly emerald; muted --loss for down candles
           const color = isUp
-            ? `rgba(52, 211, 153, ${0.88 * centerFade})`
-            : `rgba(251, 113, 133, ${0.85 * centerFade})`;
+            ? `rgba(52, 211, 153, ${0.9 * centerFade})`
+            : `rgba(251, 113, 133, ${0.52 * centerFade})`;
           ctx.strokeStyle = color;
           ctx.fillStyle = color;
-          ctx.lineWidth = 1.1;
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(x, yHigh);
           ctx.lineTo(x, yLow);
@@ -196,7 +201,7 @@ export function HeroCandles({
       ref={canvasRef}
       aria-hidden="true"
       data-testid="hero-candles"
-      className={cn("pointer-events-none h-40 w-full sm:h-48", className)}
+      className={cn("pointer-events-none h-28 w-full sm:h-32", className)}
     />
   );
 }

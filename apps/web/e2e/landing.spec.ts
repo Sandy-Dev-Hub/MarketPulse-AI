@@ -32,7 +32,7 @@ for (const vp of VIEWPORTS) {
     console.log(`[${vp.name}] HeroCandles FPS: ${fps}`);
 
     await page.screenshot({
-      path: `test-results/checkpoint1/hero-${vp.name}.png`,
+      path: `test-results/checkpointA/hero-${vp.name}.png`,
       fullPage: false,
     });
 
