@@ -25,12 +25,14 @@ Glass panels (`GlassTable`, `SparkleFrame`, `PillTabs`) combine:
 
 ---
 
-## 4. CSS Masks for Fade-Outs
+## 4. CSS Masks & Full-Height Column Highlights
 Both `GridBackground` and `GlassTable` use CSS `mask-image` instead of fake dark overlay `<div>`s:
 ```css
-mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
+mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
 ```
 Why? An overlay `<div>` only works on a solid-color background; a CSS `mask-image` makes the element itself smoothly transparent so any background (ribbons, radial glow, grid) shows through cleanly.
+
+For `GlassTable`, an HTML `<table>` cannot easily render a continuous rounded rim (`--border-glow`) and vertical gradient across `<col>` elements. Instead, we layer a CSS Grid highlight backdrop behind the grid rows, animating `transition-all duration-200` on hover, click, `onFocus`, and `ArrowLeft`/`ArrowRight` keyboard navigation. Every demo table also carries a visible `"Sample data"` badge.
 
 ---
 

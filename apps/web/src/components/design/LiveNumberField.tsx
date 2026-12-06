@@ -10,13 +10,14 @@ export interface FloatingMetric {
   left: string;
 }
 
+// Positioned in outer margins/corners so floating numbers never overlap center headline or CTAs.
 const DEFAULT_METRICS: FloatingMetric[] = [
-  { id: "m1", label: "RELIANCE.NS", value: 1.84, unit: "%", tier: "fg", top: "18%", left: "72%" },
-  { id: "m2", label: "TSLA", value: -2.17, unit: "%", tier: "fg", top: "64%", left: "80%" },
-  { id: "m3", label: "TCS.NS", value: 0.92, unit: "%", tier: "mid", top: "30%", left: "16%" },
-  { id: "m4", label: "NVDA", value: 3.14, unit: "%", tier: "mid", top: "74%", left: "24%" },
-  { id: "m5", label: "RSI", value: 62.4, unit: "", tier: "bg", top: "24%", left: "48%" },
-  { id: "m6", label: "VOL", value: 2.1, unit: "x", tier: "bg", top: "78%", left: "58%" },
+  { id: "m1", label: "RELIANCE.NS", value: 1.84, unit: "%", tier: "fg", top: "12%", left: "74%" },
+  { id: "m2", label: "TSLA", value: -2.17, unit: "%", tier: "fg", top: "76%", left: "78%" },
+  { id: "m3", label: "TCS.NS", value: 0.92, unit: "%", tier: "mid", top: "16%", left: "6%" },
+  { id: "m4", label: "NVDA", value: 3.14, unit: "%", tier: "mid", top: "78%", left: "8%" },
+  { id: "m5", label: "RSI", value: 62.4, unit: "", tier: "bg", top: "10%", left: "46%" },
+  { id: "m6", label: "VOL", value: 2.1, unit: "x", tier: "bg", top: "86%", left: "48%" },
 ];
 
 interface LiveNumberFieldProps {
@@ -41,7 +42,7 @@ export function LiveNumberField({
 
         const tierClasses =
           item.tier === "fg"
-            ? "text-base sm:text-lg font-medium opacity-95"
+            ? "text-sm sm:text-base font-medium opacity-95"
             : item.tier === "mid"
               ? "text-xs sm:text-sm font-normal opacity-70"
               : "text-[11px] font-normal opacity-40 blur-[0.4px]";
@@ -49,7 +50,7 @@ export function LiveNumberField({
         return (
           <div
             key={item.id}
-            className={cn("absolute font-mono tabular-nums tracking-tight", tierClasses)}
+            className={cn("absolute hidden font-mono tabular-nums tracking-tight sm:block", tierClasses)}
             style={{
               top: item.top,
               left: item.left,

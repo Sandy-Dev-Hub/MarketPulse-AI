@@ -49,6 +49,18 @@
   }
 }
 
+@keyframes holoShimmer {
+  0% {
+    transform: translateX(-30%) rotate(0deg);
+  }
+  50% {
+    transform: translateX(30%) rotate(180deg);
+  }
+  100% {
+    transform: translateX(-30%) rotate(360deg);
+  }
+}
+
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);

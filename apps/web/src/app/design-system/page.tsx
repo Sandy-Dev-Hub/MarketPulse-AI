@@ -30,42 +30,43 @@ const COLOR_TOKENS = [
   { name: "--text-muted", hex: "#94A3B8", role: "Subtitles & labels" },
 ];
 
-const SAMPLE_COLUMNS: GlassTableColumn[] = [
-  { key: "naive", subtitle: "Reference", title: "Naive Baseline", actionLabel: "Inspect" },
-  { key: "ridge", subtitle: "Linear", title: "Ridge Reg", actionLabel: "Run forecast" },
-  { key: "arima", subtitle: "Time Series", title: "ARIMA(1,0,1)", actionLabel: "Run forecast" },
+const MODEL_COLUMNS: GlassTableColumn[] = [
+  { key: "naive", subtitle: "Reference", title: "Naive", actionLabel: "Inspect" },
+  { key: "ridge", subtitle: "Linear", title: "Linear Reg", actionLabel: "Run forecast" },
+  { key: "arima", subtitle: "Time Series", title: "ARIMA", actionLabel: "Run forecast" },
   {
     key: "xgb",
     subtitle: "Tree Ensemble",
     title: "XGBoost",
-    actionLabel: "Analyze stock",
+    actionLabel: "Run forecast",
     highlighted: true,
   },
+  { key: "lstm", subtitle: "Optional", title: "LSTM", actionLabel: "Enable flag" },
 ];
 
-const SAMPLE_ROWS: GlassTableRow[] = [
+const MODEL_ROWS: GlassTableRow[] = [
   {
     key: "mae",
     label: "MAE (Return)",
     tooltip: "Mean Absolute Error of predicted next-day percentage return.",
-    values: { naive: "1.12%", ridge: "1.09%", arima: "1.10%", xgb: "1.06%" },
+    values: { naive: "1.12%", ridge: "1.09%", arima: "1.10%", xgb: "1.06%", lstm: "1.08%" },
   },
   {
     key: "rmse",
     label: "RMSE (Return)",
     tooltip: "Root Mean Squared Error; penalizes large misses more than MAE.",
-    values: { naive: "1.48%", ridge: "1.45%", arima: "1.47%", xgb: "1.41%" },
+    values: { naive: "1.48%", ridge: "1.45%", arima: "1.47%", xgb: "1.41%", lstm: "1.44%" },
   },
   {
     key: "dir",
     label: "Directional Acc",
     tooltip: "Percentage of days where predicted up/down direction matched reality.",
-    values: { naive: "50.0%", ridge: "52.4%", arima: "51.8%", xgb: "54.2%" },
+    values: { naive: "50.0%", ridge: "52.4%", arima: "51.8%", xgb: "54.2%", lstm: "53.1%" },
   },
   {
     key: "window",
     label: "Training Window",
-    values: { naive: "1 day", ridge: "2 years", arima: "2 years", xgb: "2 years" },
+    values: { naive: "1 day", ridge: "2 years", arima: "2 years", xgb: "2 years", lstm: "2 years" },
   },
   {
     key: "verdict",
@@ -75,7 +76,55 @@ const SAMPLE_ROWS: GlassTableRow[] = [
       ridge: "Lower RMSE",
       arima: "Lower RMSE",
       xgb: "Best Walk-Forward",
+      lstm: "Optional",
     },
+  },
+];
+
+const BATTLE_COLUMNS: GlassTableColumn[] = [
+  { key: "reliance", subtitle: "NSE · Energy", title: "RELIANCE.NS", actionLabel: "Analyze stock" },
+  {
+    key: "tcs",
+    subtitle: "NSE · IT",
+    title: "TCS.NS",
+    actionLabel: "Ask Copilot",
+    highlighted: true,
+  },
+  { key: "nvda", subtitle: "NASDAQ · Tech", title: "NVDA", actionLabel: "Add to watchlist" },
+];
+
+const BATTLE_ROWS: GlassTableRow[] = [
+  {
+    key: "price",
+    label: "Last Price",
+    values: { reliance: "₹1,312.40", tcs: "₹4,185.00", nvda: "$138.25" },
+  },
+  {
+    key: "change",
+    label: "Daily Change",
+    values: { reliance: "▲ +1.84%", tcs: "▲ +0.92%", nvda: "▲ +3.14%" },
+  },
+  {
+    key: "rsi",
+    label: "RSI (14)",
+    tooltip: "Relative Strength Index (0–100). Above 70 suggests strong recent momentum.",
+    values: { reliance: "58.4", tcs: "62.1", nvda: "66.8" },
+  },
+  {
+    key: "vol",
+    label: "Ann. Volatility",
+    tooltip: "Annualized 20-day rolling standard deviation of daily returns.",
+    values: { reliance: "21.4%", tcs: "18.2%", nvda: "42.7%" },
+  },
+  {
+    key: "vol_ratio",
+    label: "Volume Ratio",
+    values: { reliance: "1.35x", tcs: "1.12x", nvda: "2.10x" },
+  },
+  {
+    key: "sentiment",
+    label: "FinBERT Score",
+    values: { reliance: "68 / 100", tcs: "74 / 100", nvda: "79 / 100" },
   },
 ];
 
@@ -89,7 +138,10 @@ export default function DesignSystemPage() {
       : "var(--font-inter-tight), ui-sans-serif, sans-serif";
 
   return (
-    <main className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6" style={{ fontFamily: fontFamilyStyle }}>
+    <main
+      className="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6"
+      style={{ fontFamily: fontFamilyStyle }}
+    >
       {/* Header + Font Variant Comparison Toggle */}
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-subtle)] pb-6">
         <div>
@@ -119,26 +171,35 @@ export default function DesignSystemPage() {
         </div>
       </header>
 
-      {/* 1. RibbonField + GridBackground + LiveNumberField + SparkleFrame */}
+      {/* 1. Hero Canvas: GridBackground, RibbonField, LiveNumberField & SparkleFrame */}
       <section className="space-y-3">
-        <h2 className="text-lg font-light tracking-[-0.02em] text-white">
+        <h2 className="text-lg font-light text-white">
           1. Hero Canvas: GridBackground, RibbonField, LiveNumberField &amp; SparkleFrame
         </h2>
-        <SparkleFrame className="relative min-h-[340px] overflow-hidden p-0">
+        <SparkleFrame className="relative min-h-[380px] overflow-hidden p-0">
           <GridBackground />
           <RibbonField />
           <LiveNumberField />
-          <div className="relative z-10 flex min-h-[340px] flex-col items-center justify-center px-6 text-center">
+          {/* Dark radial scrim behind headline so white type stays crisp over ribbon core */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, rgba(6, 9, 8, 0.78) 0%, rgba(6, 9, 8, 0.35) 45%, transparent 72%)",
+            }}
+          />
+          <div className="relative z-10 flex min-h-[380px] flex-col items-center justify-center px-6 text-center">
             <h3 className="hero-glow-text text-3xl font-light tracking-[-0.025em] text-white sm:text-5xl">
               Beyond Numbers. Into Intelligence.
             </h3>
-            <p className="mt-3 max-w-lg text-sm text-[var(--text-muted)]">
-              Live provider numbers float in 3 depth tiers while the mesh ribbon flows behind the
-              headline.
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--text-muted)]">
+              Real-time Indian and US market intelligence, walk-forward ML forecasts, and grounded
+              AI insights.
             </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3 rounded-full border border-white/10 bg-[#060908]/75 p-1.5 backdrop-blur-md">
               <GlowButton variant="holographic">Open terminal</GlowButton>
-              <GlowButton variant="emerald">Start replay</GlowButton>
+              <GlowButton variant="emerald">Watch replay demo</GlowButton>
             </div>
           </div>
         </SparkleFrame>
@@ -206,30 +267,50 @@ export default function DesignSystemPage() {
         </div>
       </section>
 
-      {/* 3. GlassTable with bottom fade + RadialGlow + "See more details" */}
+      {/* 3a. GlassTable: Model Comparison */}
       <section className="space-y-3">
-        <h2 className="text-lg font-light tracking-[-0.02em] text-white">
-          4. GlassTable (Hover Column, Holographic Button, Bottom Fade &amp; Mobile Cards)
+        <h2 className="text-lg font-light text-white">
+          4a. GlassTable — AI Prediction Lab Model Comparison
         </h2>
-        <GlassTable columns={SAMPLE_COLUMNS} rows={SAMPLE_ROWS} initialVisibleRows={4} />
+        <GlassTable
+          columns={MODEL_COLUMNS}
+          rows={MODEL_ROWS}
+          initialVisibleRows={4}
+          rowLabelHeading="Evaluation Metric"
+          sampleBadge="Sample data"
+        />
       </section>
 
-      {/* 4. WaveSkeleton + RadialGlow */}
-      <section className="relative space-y-3">
-        <h2 className="text-lg font-light tracking-[-0.02em] text-white">
-          5. WaveSkeleton &amp; RadialGlow
+      {/* 3b. GlassTable: Stock Battle */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-light text-white">
+          4b. GlassTable — Stock Battle (Data-Driven Reuse)
         </h2>
-        <div className="relative">
+        <GlassTable
+          columns={BATTLE_COLUMNS}
+          rows={BATTLE_ROWS}
+          initialVisibleRows={4}
+          rowLabelHeading="Indicator"
+          sampleBadge="Sample data"
+        />
+      </section>
+
+      {/* 4. WaveSkeleton Variants + RadialGlow */}
+      <section className="relative space-y-3">
+        <h2 className="text-lg font-light text-white">
+          5. WaveSkeleton Variants (Chart, Table, Card) &amp; RadialGlow
+        </h2>
+        <div className="relative grid grid-cols-1 gap-4 md:grid-cols-3">
           <RadialGlow className="-bottom-6 left-1/2 h-32 w-2/3 -translate-x-1/2" />
-          <WaveSkeleton height={160} label="Loading chart skeleton" />
+          <WaveSkeleton variant="chart" height={160} label="Chart loading skeleton" />
+          <WaveSkeleton variant="table" height={160} label="Table loading skeleton" />
+          <WaveSkeleton variant="card" height={160} label="Card loading skeleton" />
         </div>
       </section>
 
       {/* 5. Token Swatches */}
       <section className="space-y-3">
-        <h2 className="text-lg font-light tracking-[-0.02em] text-white">
-          6. Color &amp; Surface Tokens
-        </h2>
+        <h2 className="text-lg font-light text-white">6. Color &amp; Surface Tokens</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
           {COLOR_TOKENS.map((t) => (
             <div

@@ -26,10 +26,12 @@ export function PillTabs<T extends string = string>({
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      onChange(options[(idx + 1) % options.length].value);
+      const nextIdx = (idx + 1) % options.length;
+      onChange(options[nextIdx].value);
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      onChange(options[(idx - 1 + options.length) % options.length].value);
+      const prevIdx = (idx - 1 + options.length) % options.length;
+      onChange(options[prevIdx].value);
     }
   };
 
@@ -54,10 +56,10 @@ export function PillTabs<T extends string = string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]",
+              "rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]",
               active
-                ? "bg-white text-[var(--bg-canvas)] shadow-[0_0_16px_rgba(255,255,255,0.28)]"
-                : "text-[var(--text-muted)] hover:text-white"
+                ? "bg-white text-[var(--bg-canvas)] shadow-[0_0_16px_rgba(255,255,255,0.25)]"
+                : "bg-transparent text-[var(--text-muted)] hover:text-slate-100"
             )}
           >
             {opt.label}

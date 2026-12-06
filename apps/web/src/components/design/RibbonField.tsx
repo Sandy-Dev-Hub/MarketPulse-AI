@@ -50,15 +50,15 @@ export function RibbonField({
         }}
       />
 
-      {/* Desktop SVG Ribbons */}
+      {/* Full-bleed Desktop SVG Ribbons (4 S-curve strands with mesh core & depth blur) */}
       <svg
-        viewBox="0 0 1200 620"
+        viewBox="0 0 1440 680"
         preserveAspectRatio="xMidYMid slice"
         className="hidden h-full w-full md:block"
       >
         <defs>
           <filter id="mp-ribbon-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="7" result="blur" />
+            <feGaussianBlur stdDeviation="8" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -70,50 +70,68 @@ export function RibbonField({
             <stop offset="100%" stopColor="#a7f3d0" stopOpacity="0.85" />
           </linearGradient>
           <linearGradient id="mp-sec-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#059669" stopOpacity="0.2" />
+            <stop offset="0%" stopColor="#059669" stopOpacity="0.18" />
             <stop offset="55%" stopColor="#10b981" stopOpacity="0.65" />
             <stop offset="100%" stopColor="#34d399" stopOpacity="0.35" />
           </linearGradient>
         </defs>
 
-        {/* Background blurred depth ribbon (upper-left) */}
-        <g opacity="0.45" style={{ filter: "blur(0.8px)" }}>
+        {/* Strand 1: Far background blurred emerald strand */}
+        <g opacity="0.4" style={{ filter: "blur(1px)" }}>
           <path
-            d="M -40 420 C 120 320, 140 160, 320 140 C 480 122, 540 40, 620 -30"
+            d="M -60 470 C 140 350, 180 180, 390 150 C 570 125, 640 45, 760 -40"
+            fill="none"
+            stroke="url(#mp-sec-grad)"
+            strokeWidth="10"
+            strokeLinecap="round"
+          />
+          <path
+            d="M -60 470 C 140 350, 180 180, 390 150 C 570 125, 640 45, 760 -40"
+            fill="none"
+            stroke="#34d399"
+            strokeOpacity="0.32"
+            strokeWidth="1.2"
+            strokeDasharray="10 14"
+            style={{
+              animation: `ribbonFlow ${duration * 1.45}s linear infinite`,
+              animationPlayState: isPlaying ? "running" : "paused",
+            }}
+          />
+        </g>
+
+        {/* Strand 2: Upper-right thin parallel emerald strand */}
+        <g opacity="0.52">
+          <path
+            d="M 480 -30 C 660 80, 740 220, 960 205 C 1150 192, 1290 90, 1500 50"
+            fill="none"
+            stroke="#10b981"
+            strokeOpacity="0.45"
+            strokeWidth="2"
+          />
+          <path
+            d="M 495 -20 C 675 90, 755 230, 975 215 C 1165 202, 1305 100, 1515 60"
+            fill="none"
+            stroke="#34d399"
+            strokeOpacity="0.28"
+            strokeWidth="1.2"
+          />
+        </g>
+
+        {/* Strand 3: Lower-right emerald multi-strand ribbon */}
+        <g opacity="0.65">
+          <path
+            d="M 320 700 C 490 540, 710 560, 860 420 C 1010 280, 1140 165, 1490 215"
             fill="none"
             stroke="url(#mp-sec-grad)"
             strokeWidth="12"
             strokeLinecap="round"
           />
           <path
-            d="M -40 420 C 120 320, 140 160, 320 140 C 480 122, 540 40, 620 -30"
-            fill="none"
-            stroke="#34d399"
-            strokeOpacity="0.35"
-            strokeWidth="1.5"
-            strokeDasharray="10 14"
-            style={{
-              animation: `ribbonFlow ${duration * 1.4}s linear infinite`,
-              animationPlayState: isPlaying ? "running" : "paused",
-            }}
-          />
-        </g>
-
-        {/* Lower-right emerald multi-strand ribbon */}
-        <g opacity="0.65">
-          <path
-            d="M 280 640 C 420 500, 620 530, 740 410 C 860 290, 960 160, 1240 200"
-            fill="none"
-            stroke="url(#mp-sec-grad)"
-            strokeWidth="14"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 280 640 C 420 500, 620 530, 740 410 C 860 290, 960 160, 1240 200"
+            d="M 320 700 C 490 540, 710 560, 860 420 C 1010 280, 1140 165, 1490 215"
             fill="none"
             stroke="#6ee7b7"
-            strokeOpacity="0.5"
-            strokeWidth="1.5"
+            strokeOpacity="0.48"
+            strokeWidth="1.4"
             strokeDasharray="16 18"
             style={{
               animation: `ribbonFlow ${duration * 1.15}s linear infinite`,
@@ -122,36 +140,33 @@ export function RibbonField({
           />
         </g>
 
-        {/* Primary Foreground Ribbon: mesh sheath + luminous white core */}
+        {/* Strand 4: Primary Foreground Ribbon (white wireframe mesh core + outer rails) */}
         <g filter="url(#mp-ribbon-glow)">
-          {/* Outer mesh rails */}
           <path
-            d="M 110 640 C 190 470, 290 360, 480 390 C 660 418, 720 260, 790 150 C 860 40, 1020 55, 1240 10"
+            d="M 120 700 C 210 510, 340 390, 560 420 C 770 448, 860 270, 940 155 C 1020 40, 1210 55, 1490 10"
             fill="none"
             stroke="#10b981"
-            strokeOpacity="0.32"
+            strokeOpacity="0.3"
             strokeWidth="26"
             strokeLinecap="round"
           />
-          {/* Cross-rib lattice via dashed wide stroke */}
           <path
-            d="M 110 640 C 190 470, 290 360, 480 390 C 660 418, 720 260, 790 150 C 860 40, 1020 55, 1240 10"
+            d="M 120 700 C 210 510, 340 390, 560 420 C 770 448, 860 270, 940 155 C 1020 40, 1210 55, 1490 10"
             fill="none"
             stroke="#a7f3d0"
-            strokeOpacity="0.35"
-            strokeWidth="22"
+            strokeOpacity="0.36"
+            strokeWidth="20"
             strokeDasharray="2 10"
             style={{
               animation: `ribbonFlow ${duration}s linear infinite`,
               animationPlayState: isPlaying ? "running" : "paused",
             }}
           />
-          {/* Crisp white luminous spine */}
           <path
-            d="M 110 640 C 190 470, 290 360, 480 390 C 660 418, 720 260, 790 150 C 860 40, 1020 55, 1240 10"
+            d="M 120 700 C 210 510, 340 390, 560 420 C 770 448, 860 270, 940 155 C 1020 40, 1210 55, 1490 10"
             fill="none"
             stroke="url(#mp-core-grad)"
-            strokeWidth="3.2"
+            strokeWidth="3"
             strokeLinecap="round"
           />
         </g>
