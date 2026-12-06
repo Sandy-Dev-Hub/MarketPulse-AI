@@ -66,8 +66,9 @@ export function IntroTicker() {
     const onScroll = () => {
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const progress = Math.max(-0.5, Math.min(1.5, (vh - rect.top) / (vh + rect.height)));
-      setScrollShift((progress - 0.3) * -220);
+      const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+      // Starts off-right (+280px) as the section enters and scrubs smoothly left
+      setScrollShift(280 - progress * 560);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -98,12 +99,12 @@ export function IntroTicker() {
             color: "transparent",
           }}
         >
-          15+ NSE &amp; US equities · 2 years of replayable bars · 4 honest ML models
+          Real-time US &amp; delayed NSE data · Lagged indicators · Honest walk-forward ML · Replay anytime
         </p>
       </div>
 
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12">
-        {/* Left: Animated glowing wireframe star + "Beyond numbers" */}
+        {/* Left: Isometric wireframe crystal + glowing vertices + "Beyond numbers" */}
         <div className="relative flex items-center justify-center py-8 lg:col-span-6">
           <div
             aria-hidden="true"
@@ -113,31 +114,43 @@ export function IntroTicker() {
           <svg
             viewBox="0 0 280 280"
             aria-hidden="true"
-            className="h-64 w-64 animate-[spin_36s_linear_infinite] motion-reduce:animate-none"
-            style={{ filter: "drop-shadow(0 0 12px rgba(255, 255, 255, 0.35))" }}
+            className="h-64 w-64 animate-pulse motion-reduce:animate-none"
+            style={{
+              animationDuration: "5s",
+              filter: "drop-shadow(0 0 14px rgba(110, 231, 183, 0.32))",
+            }}
           >
-            <g stroke="rgba(255,255,255,0.48)" strokeWidth="1.1" fill="none">
-              <polygon points="140,18 176,104 262,140 176,176 140,262 104,176 18,140 104,104" />
+            {/* Outer isometric hexagon + internal cube & crystal facets */}
+            <g stroke="rgba(255,255,255,0.42)" strokeWidth="1" fill="none">
+              <polygon points="140,22 242,81 242,199 140,258 38,199 38,81" />
               <polygon
-                points="140,42 168,112 238,140 168,168 140,238 112,168 42,140 112,112"
-                stroke="rgba(110, 231, 183, 0.65)"
+                points="140,56 212,98 212,182 140,224 68,182 68,98"
+                stroke="rgba(110, 231, 183, 0.52)"
               />
-              <line x1="140" y1="18" x2="140" y2="262" strokeOpacity="0.28" />
-              <line x1="18" y1="140" x2="262" y2="140" strokeOpacity="0.28" />
-              <line x1="55" y1="55" x2="225" y2="225" strokeOpacity="0.28" />
-              <line x1="225" y1="55" x2="55" y2="225" strokeOpacity="0.28" />
+              {/* Isometric cube edges */}
+              <line x1="140" y1="22" x2="140" y2="258" strokeOpacity="0.28" />
+              <line x1="38" y1="81" x2="242" y2="199" strokeOpacity="0.28" />
+              <line x1="242" y1="81" x2="38" y2="199" strokeOpacity="0.28" />
+              {/* Overlapping diagonal crystal facets */}
+              <polygon points="140,22 242,199 38,199" stroke="rgba(255,255,255,0.28)" />
+              <polygon points="140,258 242,81 38,81" stroke="rgba(110, 231, 183, 0.34)" />
             </g>
+            {/* Glowing vertex sparkles */}
             {[
-              [140, 18],
-              [262, 140],
-              [140, 262],
-              [18, 140],
-              [176, 104],
-              [104, 176],
-              [176, 176],
-              [104, 104],
+              [140, 22],
+              [242, 81],
+              [242, 199],
+              [140, 258],
+              [38, 199],
+              [38, 81],
+              [140, 56],
+              [212, 98],
+              [68, 182],
             ].map(([cx, cy], i) => (
-              <circle key={i} cx={cx} cy={cy} r="2.6" fill="#ffffff" />
+              <g key={i}>
+                <circle cx={cx} cy={cy} r="4.5" fill="rgba(52, 211, 153, 0.25)" />
+                <circle cx={cx} cy={cy} r="2" fill="#ffffff" />
+              </g>
             ))}
           </svg>
           <div className="absolute text-center">

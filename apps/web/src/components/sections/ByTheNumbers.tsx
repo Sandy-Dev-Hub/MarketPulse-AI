@@ -4,10 +4,101 @@ import { useState } from "react";
 import { PROJECT_FACTS } from "@/lib/projectFacts";
 import { cn } from "@/lib/utils";
 
+interface FactCellProps {
+  fact: (typeof PROJECT_FACTS)[number];
+  active: boolean;
+  onActivate: () => void;
+  className?: string;
+}
+
+function FactCell({ fact, active, onActivate, className }: FactCellProps) {
+  return (
+    <div
+      onMouseEnter={onActivate}
+      onFocus={onActivate}
+      tabIndex={0}
+      className={cn(
+        "relative border-b border-white/[0.08] p-7 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]",
+        active ? "bg-emerald-500/[0.03]" : "bg-transparent",
+        className
+      )}
+    >
+      {/* Localized corner radial sheen matching ref2_clip */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 transition-opacity duration-300",
+          active ? "opacity-100" : "opacity-0"
+        )}
+        style={{
+          background:
+            "radial-gradient(circle at 100% 0%, rgba(52,211,153,0.18) 0%, rgba(16,185,129,0.06) 42%, transparent 72%)",
+        }}
+      />
+      {/* Intersecting horizontal top beam + vertical right beam meeting at the top-right corner */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 h-[1.5px] transition-opacity duration-300",
+          active ? "opacity-100" : "opacity-0"
+        )}
+        style={{
+          background:
+            "linear-gradient(90deg, transparent 5%, rgba(52,211,153,0.55) 55%, #a7f3d0 100%)",
+          boxShadow: "0 0 12px rgba(52,211,153,0.6)",
+        }}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-y-0 right-0 w-[1.5px] transition-opacity duration-300",
+          active ? "opacity-100" : "opacity-0"
+        )}
+        style={{
+          background:
+            "linear-gradient(180deg, #a7f3d0 0%, rgba(52,211,153,0.65) 45%, transparent 95%)",
+          boxShadow: "0 0 12px rgba(52,211,153,0.6)",
+        }}
+      />
+      {/* Corner intersection node + subtle interior sparkle dots */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute -right-[2.5px] -top-[2.5px] h-[5px] w-[5px] rounded-full bg-[#d1fae5] transition-opacity duration-300",
+          active ? "opacity-100" : "opacity-0"
+        )}
+        style={{ boxShadow: "0 0 10px 2px #34d399" }}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute right-6 top-5 h-1 w-1 rounded-full bg-emerald-200/80 transition-opacity duration-500",
+          active ? "opacity-80" : "opacity-0"
+        )}
+      />
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute right-14 top-10 h-0.5 w-0.5 rounded-full bg-emerald-300/70 transition-opacity duration-500",
+          active ? "opacity-75" : "opacity-0"
+        )}
+      />
+      <div className="relative z-10">
+        <div className="font-mono tabular-nums text-4xl font-light tracking-tight text-white sm:text-5xl">
+          {fact.value}
+          {fact.suffix && <span className="ml-0.5 text-[var(--accent-mint)]">{fact.suffix}</span>}
+        </div>
+        <div className="mt-2 text-sm font-medium text-slate-200">{fact.label}</div>
+        <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{fact.detail}</p>
+      </div>
+    </div>
+  );
+}
+
 /**
- * Section 2 — BY THE NUMBERS (Frame 02):
- * Continuous architectural hairline grid (not separate rounded cards) where
- * hovering a cell illuminates its border lines in glowing emerald.
+ * Section 2 — BY THE NUMBERS (Frame 02 & ref2_clip):
+ * Continuous architectural hairline grid where hovering a cell illuminates the
+ * intersecting grid lines and corner node with localized emerald glow.
  */
 export function ByTheNumbers() {
   const [hoveredId, setHoveredId] = useState<string | null>("models");
@@ -29,7 +120,6 @@ export function ByTheNumbers() {
 
         {/* Continuous architectural grid (shared hairline borders, no rounded card gaps) */}
         <div className="relative mt-14">
-          {/* Extended faint horizontal guide lines */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
@@ -46,99 +136,31 @@ export function ByTheNumbers() {
           <div className="grid grid-cols-1 md:grid-cols-12">
             {/* Row 1: empty left spacer + Cell 0 (cols 2..6) + Cell 1 (cols 7..11) + empty right */}
             <div className="hidden md:col-span-1 md:block" />
-            {[PROJECT_FACTS[0], PROJECT_FACTS[1]].map((fact) => {
-              const active = hoveredId === fact.id;
-              return (
-                <div
-                  key={fact.id}
-                  onMouseEnter={() => setHoveredId(fact.id)}
-                  onFocus={() => setHoveredId(fact.id)}
-                  tabIndex={0}
-                  className={cn(
-                    "relative border-b border-white/[0.08] p-7 transition-all duration-300 md:col-span-5 md:border-r md:first:border-l focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]",
-                    active ? "bg-emerald-500/[0.04]" : "bg-transparent"
-                  )}
-                >
-                  {/* Glowing border lines on active cell */}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-0 border border-emerald-400/70 transition-opacity duration-300",
-                      active ? "opacity-100" : "opacity-0"
-                    )}
-                    style={{ boxShadow: "inset 0 0 26px rgba(16,185,129,0.12), 0 0 18px rgba(52,211,153,0.16)" }}
-                  />
-                  {/* Bright vertical emerald beam on right edge */}
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-y-0 right-0 w-[2px] transition-opacity duration-300",
-                      active ? "opacity-100" : "opacity-0"
-                    )}
-                    style={{
-                      background: "linear-gradient(180deg, transparent, #34d399, transparent)",
-                      boxShadow: "0 0 14px #34d399",
-                    }}
-                  />
-                  <div className="relative z-10">
-                    <div className="font-mono tabular-nums text-4xl font-light tracking-tight text-white sm:text-5xl">
-                      {fact.value}
-                      {fact.suffix && <span className="ml-0.5 text-[var(--accent-mint)]">{fact.suffix}</span>}
-                    </div>
-                    <div className="mt-2 text-sm font-medium text-slate-200">{fact.label}</div>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{fact.detail}</p>
-                  </div>
-                </div>
-              );
-            })}
+            {[PROJECT_FACTS[0], PROJECT_FACTS[1]].map((fact) => (
+              <FactCell
+                key={fact.id}
+                fact={fact}
+                active={hoveredId === fact.id}
+                onActivate={() => setHoveredId(fact.id)}
+                className="md:col-span-5 md:border-r md:first:border-l"
+              />
+            ))}
             <div className="hidden md:col-span-1 md:block" />
 
             {/* Row 2: staggered offset (cols 1..2 empty, Cell 2 cols 3..7, Cell 3 cols 8..11) */}
             <div className="hidden md:col-span-2 md:block" />
-            {[PROJECT_FACTS[2], PROJECT_FACTS[3]].map((fact, i) => {
-              const active = hoveredId === fact.id;
-              return (
-                <div
-                  key={fact.id}
-                  onMouseEnter={() => setHoveredId(fact.id)}
-                  onFocus={() => setHoveredId(fact.id)}
-                  tabIndex={0}
-                  className={cn(
-                    "relative border-b border-white/[0.08] p-7 transition-all duration-300 md:border-b-0 md:border-r focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]",
-                    i === 0 ? "md:col-span-5 md:border-l" : "md:col-span-4",
-                    active ? "bg-emerald-500/[0.04]" : "bg-transparent"
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-0 border border-emerald-400/70 transition-opacity duration-300",
-                      active ? "opacity-100" : "opacity-0"
-                    )}
-                    style={{ boxShadow: "inset 0 0 26px rgba(16,185,129,0.12), 0 0 18px rgba(52,211,153,0.16)" }}
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute inset-y-0 right-0 w-[2px] transition-opacity duration-300",
-                      active ? "opacity-100" : "opacity-0"
-                    )}
-                    style={{
-                      background: "linear-gradient(180deg, transparent, #34d399, transparent)",
-                      boxShadow: "0 0 14px #34d399",
-                    }}
-                  />
-                  <div className="relative z-10">
-                    <div className="font-mono tabular-nums text-4xl font-light tracking-tight text-white sm:text-5xl">
-                      {fact.value}
-                      {fact.suffix && <span className="ml-0.5 text-[var(--accent-mint)]">{fact.suffix}</span>}
-                    </div>
-                    <div className="mt-2 text-sm font-medium text-slate-200">{fact.label}</div>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{fact.detail}</p>
-                  </div>
-                </div>
-              );
-            })}
+            {[PROJECT_FACTS[2], PROJECT_FACTS[3]].map((fact, i) => (
+              <FactCell
+                key={fact.id}
+                fact={fact}
+                active={hoveredId === fact.id}
+                onActivate={() => setHoveredId(fact.id)}
+                className={cn(
+                  "md:border-b-0 md:border-r",
+                  i === 0 ? "md:col-span-5 md:border-l" : "md:col-span-4"
+                )}
+              />
+            ))}
             <div className="hidden md:col-span-1 md:block" />
           </div>
         </div>
