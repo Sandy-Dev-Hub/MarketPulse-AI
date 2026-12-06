@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #060908;
+  --bg-surface: #0b0e0d;
+  --bg-glass: rgba(255, 255, 255, 0.03);
+  --bg-glass-strong: rgba(255, 255, 255, 0.06);
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(167, 243, 208, 0.72);
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-emerald: #10b981;
+  --accent-mint: #34d399;
+  --accent-mint-soft: #6ee7b7;
+  --ribbon-core: #ffffff;
+  --wave-ambient: rgba(16, 185, 129, 0.14);
+  --loss: #fb7185;
+  --loss-soft: color-mix(in srgb, var(--loss) 18%, transparent);
+  --loss-border: color-mix(in srgb, var(--loss) 38%, transparent);
+  --info-dot: rgba(255, 255, 255, 0.55);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-emerald-accent: var(--accent-emerald);
+  --color-mint-accent: var(--accent-mint);
+  --color-loss: var(--loss);
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-glow-text {
+  text-shadow: 0 0 28px rgba(255, 255, 255, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
