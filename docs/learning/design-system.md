@@ -62,7 +62,12 @@ On the landing page (`LandingPage.tsx`), the **"How MarketPulse thinks"** sectio
 - Unlike `window.addEventListener("scroll", ...)` which fires on every pixel on the main thread, `IntersectionObserver` runs asynchronously in the browser and only triggers React state updates when a card crosses the 55% visibility threshold.
 - Combined with `RibbonField`'s continuous background and CSS `transition-all duration-300`, the story feels scroll-driven while staying at 60fps and respecting `prefers-reduced-motion`.
 
-## 9. Performance & Accessibility Trade-Offs
+## 9. Checkpoint 1 Hero Motion: Aurora Gradients & Canvas Candles
+- **GPU-Cheap Aurora Cones (`AuroraCones.tsx`):** Instead of applying expensive `filter: blur(80px)` on full-screen DOM elements, we pre-soften multi-stop `radial-gradient` layers fading smoothly to `transparent` and animate **only** `transform` (`translate3d`, `scale`) and `opacity` with `contain: layout paint`. Mobile (`<768px`) renders a single static gradient.
+- **Deterministic Canvas Candles (`HeroCandles.tsx` + `ohlcGenerator.ts`):** Uses a seeded Mulberry32 PRNG behind a `CandleSource` interface (ready to swap in `ReplayProvider` later). Draws with `requestAnimationFrame`, caps `devicePixelRatio` at `2`, auto-scales Y-bounds to the series, and pauses when off-screen (`IntersectionObserver`) or hidden (`document.visibilityState === "hidden"`).
+- **Word-by-Word Blur Reveal (`BlurRevealHeadline.tsx`):** Staggers each word (`90ms` delay) from `blur(8px)` + `translateY(8px)` to crisp focus, with `"Intelligence."` masked in a mint-to-emerald `bg-clip-text` gradient. The 2s intro is skippable and persisted via `sessionStorage` inside `try/catch`.
+
+## 10. Performance & Accessibility Trade-Offs
 - **Off-screen pausing:** `RibbonField` uses `IntersectionObserver` to set `animationPlayState: "paused"` when scrolled out of view.
 - **Mobile fallback:** On `<768px` (`md:hidden`), SVG filters are replaced by a lightweight static CSS radial gradient to save battery.
 - **`prefers-reduced-motion`:** `globals.css` collapses all animation/transition durations to `0.01ms` when the user enables reduced motion in OS settings.

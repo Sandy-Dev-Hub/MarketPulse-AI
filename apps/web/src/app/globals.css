@@ -61,6 +61,43 @@
   }
 }
 
+@keyframes auroraDriftA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(18px, 10px, 0) scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes auroraDriftB {
+  0%,
+  100% {
+    transform: translate3d(-50%, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(-48%, 12px, 0) scale(1.05);
+    opacity: 0.72;
+  }
+}
+
+@keyframes bracketSlide {
+  0%,
+  100% {
+    transform: translate3d(0px, 0px, 0);
+  }
+  33% {
+    transform: translate3d(44px, 0px, 0);
+  }
+  66% {
+    transform: translate3d(44px, 44px, 0);
+  }
+}
+
 @theme inline {
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
