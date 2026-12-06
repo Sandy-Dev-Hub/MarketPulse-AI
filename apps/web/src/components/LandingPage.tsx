@@ -206,6 +206,22 @@ export function LandingPage() {
         className="relative -mt-16 flex min-h-[760px] w-full flex-col justify-between overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)] pt-20 pb-12"
       >
         <AuroraCones />
+        {/* Full-bleed faint background grid, darker in the middle behind headline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage: `
+              linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px)
+            `,
+            backgroundSize: "56px 56px",
+            maskImage:
+              "radial-gradient(ellipse 42% 34% at 50% 44%, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.85) 60%, transparent 98%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 42% 34% at 50% 44%, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.85) 60%, transparent 98%)",
+          }}
+        />
         <LiveNumberField items={floatingNumbers} />
 
         {/* Subtle dark scrim behind headline & badge so WCAG AA contrast is preserved */}
