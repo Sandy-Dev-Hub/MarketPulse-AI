@@ -72,136 +72,141 @@ export function GlassTable({
         </div>
       )}
 
-      {/* Desktop Grid-backed Glass Table with full-height continuous column highlight */}
-      <div
-        role="table"
-        aria-label="Comparison table"
-        className="relative hidden overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md md:block"
-        style={
-          !expanded && hasExtraRows
-            ? {
-                maskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
-                WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
-              }
-            : undefined
-        }
-      >
-        {/* Full-height animated column highlight layer */}
+      {/* Outer glass shell (backdrop-blur lives here, separate from mask-image to prevent Chrome line artifacts) */}
+      <div className="hidden overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] backdrop-blur-md md:block">
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 grid"
-          style={{ gridTemplateColumns: `192px repeat(${columns.length}, minmax(0, 1fr))` }}
-        >
-          <div />
-          {columns.map((col, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <div
-                key={col.key}
-                className={cn(
-                  "h-full transition-all duration-200 ease-out",
-                  isActive
-                    ? "rounded-xl border border-[var(--border-glow)] shadow-[0_0_28px_rgba(16,185,129,0.2)]"
-                    : "border border-transparent"
-                )}
-                style={
-                  isActive
-                    ? {
-                        background:
-                          "linear-gradient(180deg, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.06) 60%, rgba(16, 185, 129, 0.01) 100%)",
-                      }
-                    : undefined
+          role="table"
+          aria-label="Comparison table"
+          className="relative transition-all duration-300"
+          style={
+            !expanded && hasExtraRows
+              ? {
+                  maskImage: "linear-gradient(to bottom, black 58%, transparent 100%)",
+                  WebkitMaskImage: "linear-gradient(to bottom, black 58%, transparent 100%)",
                 }
-              />
-            );
-          })}
-        </div>
-
-        {/* Header Row */}
-        <div
-          role="row"
-          className="relative z-10 grid border-b border-[var(--border-subtle)]"
-          style={{ gridTemplateColumns: `192px repeat(${columns.length}, minmax(0, 1fr))` }}
+              : undefined
+          }
         >
+          {/* Full-height animated column highlight layer (no bottom border in collapsed state) */}
           <div
-            role="columnheader"
-            className="border-r border-[var(--border-subtle)] px-5 py-5 text-xs font-normal text-[var(--text-muted)]"
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 grid"
+            style={{ gridTemplateColumns: `192px repeat(${columns.length}, minmax(0, 1fr))` }}
           >
-            {rowLabelHeading}
-          </div>
-          {columns.map((col, idx) => {
-            const isActive = selectedCol === col.key;
-            return (
-              <div
-                key={col.key}
-                role="columnheader"
-                onMouseEnter={() => setSelectedCol(col.key)}
-                className="border-r border-[var(--border-subtle)] px-4 py-5 text-center last:border-r-0"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedCol(col.key)}
-                  onFocus={() => setSelectedCol(col.key)}
-                  onKeyDown={(e) => handleColKeyDown(e, idx)}
-                  aria-pressed={isActive}
-                  className="w-full rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
-                >
-                  {col.subtitle && (
-                    <div className="text-[11px] text-[var(--text-muted)]">{col.subtitle}</div>
+            <div />
+            {columns.map((col, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <div
+                  key={col.key}
+                  className={cn(
+                    "h-full transition-all duration-200 ease-out",
+                    isActive
+                      ? cn(
+                          "rounded-t-xl border-x border-t border-[var(--border-glow)] shadow-[0_0_24px_rgba(16,185,129,0.16)]",
+                          expanded || !hasExtraRows ? "rounded-b-xl border-b" : "border-b-0"
+                        )
+                      : "border border-transparent"
                   )}
-                  <div className="mt-1 text-lg font-light tracking-[-0.02em] text-white">
-                    {col.title}
-                  </div>
-                </button>
-                {col.actionLabel && (
-                  <div className="mt-4">
-                    <GlowButton
-                      variant={isActive ? "holographic" : "default"}
-                      onClick={col.onAction}
-                      className="w-full max-w-[160px]"
-                    >
-                      {col.actionLabel}
-                    </GlowButton>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                  style={
+                    isActive
+                      ? {
+                          background:
+                            "linear-gradient(180deg, rgba(16, 185, 129, 0.20) 0%, rgba(16, 185, 129, 0.06) 60%, rgba(16, 185, 129, 0.01) 100%)",
+                        }
+                      : undefined
+                  }
+                />
+              );
+            })}
+          </div>
 
-        {/* Data Rows */}
-        {visibleRows.map((row) => (
+          {/* Header Row */}
           <div
-            key={row.key}
             role="row"
-            className="relative z-10 grid border-b border-[var(--border-subtle)] text-xs last:border-b-0"
+            className="relative z-10 grid border-b border-[var(--border-subtle)]"
             style={{ gridTemplateColumns: `192px repeat(${columns.length}, minmax(0, 1fr))` }}
           >
             <div
-              role="rowheader"
-              className="flex items-center gap-1.5 border-r border-[var(--border-subtle)] px-5 py-3.5 text-slate-200"
+              role="columnheader"
+              className="border-r border-[var(--border-subtle)] px-5 py-5 text-xs font-normal text-[var(--text-muted)]"
             >
-              <span>{row.label}</span>
-              {row.tooltip && <MetricTooltip label={row.label} description={row.tooltip} />}
+              {rowLabelHeading}
             </div>
-            {columns.map((col) => {
+            {columns.map((col, idx) => {
               const isActive = selectedCol === col.key;
               return (
                 <div
                   key={col.key}
-                  role="cell"
+                  role="columnheader"
                   onMouseEnter={() => setSelectedCol(col.key)}
-                  className={cn(
-                    "border-r border-[var(--border-subtle)] px-4 py-3.5 text-center font-mono tabular-nums transition-colors duration-200 last:border-r-0",
-                    isActive ? "text-white" : "text-slate-300"
-                  )}
+                  className="border-r border-[var(--border-subtle)] px-4 py-5 text-center last:border-r-0"
                 >
-                  {row.values[col.key] ?? "—"}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCol(col.key)}
+                    onFocus={() => setSelectedCol(col.key)}
+                    onKeyDown={(e) => handleColKeyDown(e, idx)}
+                    aria-pressed={isActive}
+                    className="w-full rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]"
+                  >
+                    {col.subtitle && (
+                      <div className="text-[11px] text-[var(--text-muted)]">{col.subtitle}</div>
+                    )}
+                    <div className="mt-1 text-lg font-light tracking-[-0.02em] text-white">
+                      {col.title}
+                    </div>
+                  </button>
+                  {col.actionLabel && (
+                    <div className="mt-4">
+                      <GlowButton
+                        variant={isActive ? "holographic" : "default"}
+                        onClick={col.onAction}
+                        className="w-full max-w-[160px]"
+                      >
+                        {col.actionLabel}
+                      </GlowButton>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
-        ))}
+
+          {/* Data Rows */}
+          {visibleRows.map((row) => (
+            <div
+              key={row.key}
+              role="row"
+              className="relative z-10 grid border-b border-[var(--border-subtle)] text-xs last:border-b-0"
+              style={{ gridTemplateColumns: `192px repeat(${columns.length}, minmax(0, 1fr))` }}
+            >
+              <div
+                role="rowheader"
+                className="flex items-center gap-1.5 border-r border-[var(--border-subtle)] px-5 py-3.5 text-slate-200"
+              >
+                <span>{row.label}</span>
+                {row.tooltip && <MetricTooltip label={row.label} description={row.tooltip} />}
+              </div>
+              {columns.map((col) => {
+                const isActive = selectedCol === col.key;
+                return (
+                  <div
+                    key={col.key}
+                    role="cell"
+                    onMouseEnter={() => setSelectedCol(col.key)}
+                    className={cn(
+                      "border-r border-[var(--border-subtle)] px-4 py-3.5 text-center font-mono tabular-nums transition-colors duration-200 last:border-r-0",
+                      isActive ? "text-white" : "text-slate-300"
+                    )}
+                  >
+                    {row.values[col.key] ?? "—"}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Mobile Responsive Stacked Cards */}
@@ -266,7 +271,7 @@ export function GlassTable({
       {/* Radial Glow + "See more details" Pill */}
       {hasExtraRows && (
         <div className="relative mt-3 flex justify-center pt-1">
-          <RadialGlow className="-top-8 h-24 w-80" />
+          <RadialGlow className="-top-6 h-20 w-72" />
           <GlowButton variant="emerald" onClick={() => setExpanded((v) => !v)}>
             {expanded ? (
               <>

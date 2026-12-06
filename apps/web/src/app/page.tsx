@@ -1,5 +1,5 @@
-import { MarketDashboard } from "@/components/MarketDashboard";
+import { LandingPage } from "@/components/LandingPage";
 
 export default function HomePage() {
-  return <MarketDashboard />;
+  return <LandingPage />;
 }

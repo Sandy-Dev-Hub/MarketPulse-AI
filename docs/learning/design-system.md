@@ -56,7 +56,13 @@ Instead of expensive 3D WebGL scenes, `RibbonField` and `LiveNumberField` simula
 
 ---
 
-## 8. Performance & Accessibility Trade-Offs
+## 8. Scroll-Story Technique (`IntersectionObserver`)
+On the landing page (`LandingPage.tsx`), the **"How MarketPulse thinks"** section (`Data → Models → Anomalies → Copilot`) highlights each stage as it enters the viewport:
+- We attach refs to the 4 stage cards and observe them with `IntersectionObserver({ threshold: 0.55 })`.
+- Unlike `window.addEventListener("scroll", ...)` which fires on every pixel on the main thread, `IntersectionObserver` runs asynchronously in the browser and only triggers React state updates when a card crosses the 55% visibility threshold.
+- Combined with `RibbonField`'s continuous background and CSS `transition-all duration-300`, the story feels scroll-driven while staying at 60fps and respecting `prefers-reduced-motion`.
+
+## 9. Performance & Accessibility Trade-Offs
 - **Off-screen pausing:** `RibbonField` uses `IntersectionObserver` to set `animationPlayState: "paused"` when scrolled out of view.
 - **Mobile fallback:** On `<768px` (`md:hidden`), SVG filters are replaced by a lightweight static CSS radial gradient to save battery.
 - **`prefers-reduced-motion`:** `globals.css` collapses all animation/transition durations to `0.01ms` when the user enables reduced motion in OS settings.

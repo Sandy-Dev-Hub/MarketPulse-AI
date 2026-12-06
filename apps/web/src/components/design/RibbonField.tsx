@@ -50,7 +50,7 @@ export function RibbonField({
         }}
       />
 
-      {/* Full-bleed Desktop SVG Ribbons (4 S-curve strands with mesh core & depth blur) */}
+      {/* Full-bleed Desktop SVG Ribbons (5 strands, denser mesh core, routed around center headline) */}
       <svg
         viewBox="0 0 1440 680"
         preserveAspectRatio="xMidYMid slice"
@@ -65,8 +65,8 @@ export function RibbonField({
             </feMerge>
           </filter>
           <linearGradient id="mp-core-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.6" />
-            <stop offset="50%" stopColor="#ffffff" stopOpacity="0.98" />
+            <stop offset="0%" stopColor="#6ee7b7" stopOpacity="0.65" />
+            <stop offset="50%" stopColor="#ffffff" stopOpacity="0.96" />
             <stop offset="100%" stopColor="#a7f3d0" stopOpacity="0.85" />
           </linearGradient>
           <linearGradient id="mp-sec-grad" x1="0%" y1="100%" x2="100%" y2="0%">
@@ -76,17 +76,17 @@ export function RibbonField({
           </linearGradient>
         </defs>
 
-        {/* Strand 1: Far background blurred emerald strand */}
+        {/* Strand 1: Far background blurred emerald strand (upper-left) */}
         <g opacity="0.4" style={{ filter: "blur(1px)" }}>
           <path
-            d="M -60 470 C 140 350, 180 180, 390 150 C 570 125, 640 45, 760 -40"
+            d="M -60 470 C 120 330, 180 150, 390 120 C 570 95, 650 35, 780 -40"
             fill="none"
             stroke="url(#mp-sec-grad)"
             strokeWidth="10"
             strokeLinecap="round"
           />
           <path
-            d="M -60 470 C 140 350, 180 180, 390 150 C 570 125, 640 45, 760 -40"
+            d="M -60 470 C 120 330, 180 150, 390 120 C 570 95, 650 35, 780 -40"
             fill="none"
             stroke="#34d399"
             strokeOpacity="0.32"
@@ -99,35 +99,42 @@ export function RibbonField({
           />
         </g>
 
-        {/* Strand 2: Upper-right thin parallel emerald strand */}
+        {/* Strand 2 & 3: Upper-right parallel thin emerald strands */}
         <g opacity="0.52">
           <path
-            d="M 480 -30 C 660 80, 740 220, 960 205 C 1150 192, 1290 90, 1500 50"
+            d="M 520 -30 C 700 60, 780 175, 990 165 C 1180 155, 1310 75, 1500 40"
             fill="none"
             stroke="#10b981"
             strokeOpacity="0.45"
-            strokeWidth="2"
+            strokeWidth="1.8"
           />
           <path
-            d="M 495 -20 C 675 90, 755 230, 975 215 C 1165 202, 1305 100, 1515 60"
+            d="M 535 -20 C 715 70, 795 185, 1005 175 C 1195 165, 1325 85, 1515 50"
             fill="none"
             stroke="#34d399"
             strokeOpacity="0.28"
-            strokeWidth="1.2"
+            strokeWidth="1.1"
           />
         </g>
 
-        {/* Strand 3: Lower-right emerald multi-strand ribbon */}
-        <g opacity="0.65">
+        {/* Strand 4: Lower-right multi-strand emerald ribbon */}
+        <g opacity="0.62">
           <path
-            d="M 320 700 C 490 540, 710 560, 860 420 C 1010 280, 1140 165, 1490 215"
+            d="M 300 700 C 480 565, 710 580, 880 465 C 1030 365, 1170 215, 1500 250"
             fill="none"
             stroke="url(#mp-sec-grad)"
             strokeWidth="12"
             strokeLinecap="round"
           />
           <path
-            d="M 320 700 C 490 540, 710 560, 860 420 C 1010 280, 1140 165, 1490 215"
+            d="M 310 710 C 490 575, 720 590, 890 475 C 1040 375, 1180 225, 1510 260"
+            fill="none"
+            stroke="#10b981"
+            strokeOpacity="0.35"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M 300 700 C 480 565, 710 580, 880 465 C 1030 365, 1170 215, 1500 250"
             fill="none"
             stroke="#6ee7b7"
             strokeOpacity="0.48"
@@ -140,30 +147,32 @@ export function RibbonField({
           />
         </g>
 
-        {/* Strand 4: Primary Foreground Ribbon (white wireframe mesh core + outer rails) */}
+        {/* Strand 5: Primary Foreground Ribbon — routed below center headline (y~495) then sweeping up-right */}
         <g filter="url(#mp-ribbon-glow)">
           <path
-            d="M 120 700 C 210 510, 340 390, 560 420 C 770 448, 860 270, 940 155 C 1020 40, 1210 55, 1490 10"
+            d="M 90 700 C 200 540, 380 485, 620 505 C 860 525, 960 320, 1050 185 C 1140 50, 1280 55, 1500 10"
             fill="none"
             stroke="#10b981"
             strokeOpacity="0.3"
             strokeWidth="26"
             strokeLinecap="round"
           />
+          {/* Denser wireframe mesh cross-ribs */}
           <path
-            d="M 120 700 C 210 510, 340 390, 560 420 C 770 448, 860 270, 940 155 C 1020 40, 1210 55, 1490 10"
+            d="M 90 700 C 200 540, 380 485, 620 505 C 860 525, 960 320, 1050 185 C 1140 50, 1280 55, 1500 10"
             fill="none"
             stroke="#a7f3d0"
-            strokeOpacity="0.36"
-            strokeWidth="20"
-            strokeDasharray="2 10"
+            strokeOpacity="0.42"
+            strokeWidth="22"
+            strokeDasharray="1.5 6"
             style={{
               animation: `ribbonFlow ${duration}s linear infinite`,
               animationPlayState: isPlaying ? "running" : "paused",
             }}
           />
+          {/* Crisp white luminous spine */}
           <path
-            d="M 120 700 C 210 510, 340 390, 560 420 C 770 448, 860 270, 940 155 C 1020 40, 1210 55, 1490 10"
+            d="M 90 700 C 200 540, 380 485, 620 505 C 860 525, 960 320, 1050 185 C 1140 50, 1280 55, 1500 10"
             fill="none"
             stroke="url(#mp-core-grad)"
             strokeWidth="3"
