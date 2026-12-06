@@ -108,22 +108,7 @@ export function ByTheNumbers() {
 
   return (
     <section className="relative overflow-hidden border-b border-[var(--border-subtle)] px-4 py-24 sm:px-6">
-      {/* Subtle architectural background grid across the section (like opening hero) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px)
-          `,
-          backgroundSize: "72px 72px",
-          maskImage: "radial-gradient(ellipse 75% 70% at 50% 58%, black 35%, transparent 90%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 75% 70% at 50% 58%, black 35%, transparent 90%)",
-        }}
-      />
-      <div className="relative z-10 mx-auto max-w-5xl">
+      <div className="relative z-10 mx-auto max-w-6xl">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="hero-glow-text text-3xl font-light tracking-[-0.025em] text-white sm:text-5xl">
             Built for Indian &amp; US markets,
@@ -136,22 +121,37 @@ export function ByTheNumbers() {
           </p>
         </div>
 
-        {/* Continuous architectural grid (shared hairline borders, no rounded card gaps) */}
-        <div className="relative mt-14">
+        {/* Large-scale architectural grid: lines align with the 4 cells and extend long past them */}
+        <div
+          className="relative mt-10"
+          style={{
+            maskImage:
+              "radial-gradient(ellipse 92% 90% at 50% 50%, black 55%, transparent 100%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 92% 90% at 50% 50%, black 55%, transparent 100%)",
+          }}
+        >
+          {/* Long horizontal guide lines spanning full width */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-14 hidden h-px bg-white/[0.08] md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px bg-gradient-to-r from-transparent via-white/10 to-transparent md:block"
+            className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-px bg-white/[0.08] md:block"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-14 hidden h-px bg-white/[0.08] md:block"
           />
 
           <div className="grid grid-cols-1 md:grid-cols-12">
+            {/* Top extension row: continues the exact vertical column lines upward */}
+            <div className="hidden h-14 md:col-span-1 md:block md:border-r md:border-white/[0.08]" />
+            <div className="hidden h-14 md:col-span-5 md:block md:border-r md:border-white/[0.08]" />
+            <div className="hidden h-14 md:col-span-5 md:block md:border-r md:border-white/[0.08]" />
+            <div className="hidden h-14 md:col-span-1 md:block" />
+
             {/* Row 1: empty left spacer + Cell 0 (cols 2..6) + Cell 1 (cols 7..11) + empty right */}
             <div className="hidden md:col-span-1 md:block" />
             {[PROJECT_FACTS[0], PROJECT_FACTS[1]].map((fact) => (
@@ -161,7 +161,7 @@ export function ByTheNumbers() {
                 active={hoveredId === fact.id}
                 onActivate={() => setHoveredId(fact.id)}
                 onDeactivate={() => setHoveredId((prev) => (prev === fact.id ? null : prev))}
-                className="md:col-span-5 md:border-r md:first:border-l"
+                className="md:col-span-5 md:border-b-0 md:border-r md:first:border-l"
               />
             ))}
             <div className="hidden md:col-span-1 md:block" />
@@ -182,6 +182,12 @@ export function ByTheNumbers() {
               />
             ))}
             <div className="hidden md:col-span-1 md:block" />
+
+            {/* Bottom extension row: continues Row 2 vertical column lines downward */}
+            <div className="hidden h-14 md:col-span-2 md:block md:border-r md:border-white/[0.08]" />
+            <div className="hidden h-14 md:col-span-5 md:block md:border-r md:border-white/[0.08]" />
+            <div className="hidden h-14 md:col-span-4 md:block md:border-r md:border-white/[0.08]" />
+            <div className="hidden h-14 md:col-span-1 md:block" />
           </div>
         </div>
       </div>
