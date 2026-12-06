@@ -8,14 +8,17 @@ interface FactCellProps {
   fact: (typeof PROJECT_FACTS)[number];
   active: boolean;
   onActivate: () => void;
+  onDeactivate: () => void;
   className?: string;
 }
 
-function FactCell({ fact, active, onActivate, className }: FactCellProps) {
+function FactCell({ fact, active, onActivate, onDeactivate, className }: FactCellProps) {
   return (
     <div
       onMouseEnter={onActivate}
+      onMouseLeave={onDeactivate}
       onFocus={onActivate}
+      onBlur={onDeactivate}
       tabIndex={0}
       className={cn(
         "relative border-b border-white/[0.08] p-7 transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-mint)]",
@@ -101,11 +104,26 @@ function FactCell({ fact, active, onActivate, className }: FactCellProps) {
  * intersecting grid lines and corner node with localized emerald glow.
  */
 export function ByTheNumbers() {
-  const [hoveredId, setHoveredId] = useState<string | null>("models");
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   return (
     <section className="relative overflow-hidden border-b border-[var(--border-subtle)] px-4 py-24 sm:px-6">
-      <div className="mx-auto max-w-5xl">
+      {/* Subtle architectural background grid across the section (like opening hero) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `
+            linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px)
+          `,
+          backgroundSize: "72px 72px",
+          maskImage: "radial-gradient(ellipse 75% 70% at 50% 58%, black 35%, transparent 90%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 70% at 50% 58%, black 35%, transparent 90%)",
+        }}
+      />
+      <div className="relative z-10 mx-auto max-w-5xl">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="hero-glow-text text-3xl font-light tracking-[-0.025em] text-white sm:text-5xl">
             Built for Indian &amp; US markets,
@@ -142,6 +160,7 @@ export function ByTheNumbers() {
                 fact={fact}
                 active={hoveredId === fact.id}
                 onActivate={() => setHoveredId(fact.id)}
+                onDeactivate={() => setHoveredId((prev) => (prev === fact.id ? null : prev))}
                 className="md:col-span-5 md:border-r md:first:border-l"
               />
             ))}
@@ -155,6 +174,7 @@ export function ByTheNumbers() {
                 fact={fact}
                 active={hoveredId === fact.id}
                 onActivate={() => setHoveredId(fact.id)}
+                onDeactivate={() => setHoveredId((prev) => (prev === fact.id ? null : prev))}
                 className={cn(
                   "md:border-b-0 md:border-r",
                   i === 0 ? "md:col-span-5 md:border-l" : "md:col-span-4"

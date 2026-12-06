@@ -53,7 +53,8 @@ function TickerPill({ item }: { item: TickerItem }) {
  */
 export function IntroTicker() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const [scrollShift, setScrollShift] = useState(0);
+  const [scrollShiftPct, setScrollShiftPct] = useState(55);
+  const [drawn, setDrawn] = useState(false);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -61,18 +62,38 @@ export function IntroTicker() {
     const reduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced) {
+      setScrollShiftPct(0);
+      setDrawn(true);
+      return;
+    }
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                setDrawn(true);
+              }
+            },
+            { threshold: 0.2 }
+          )
+        : null;
+    io?.observe(el);
 
     const onScroll = () => {
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
-      // Starts off-right (+280px) as the section enters and scrubs smoothly left
-      setScrollShift(280 - progress * 560);
+      // Sweeps from off-right (+70vw) to left (-65vw) as the user scrolls through
+      setScrollShiftPct(70 - progress * 135);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      io?.disconnect();
+    };
   }, []);
 
   return (
@@ -93,7 +114,7 @@ export function IntroTicker() {
         <p
           className="text-5xl font-light tracking-[-0.03em] sm:text-7xl lg:text-8xl"
           style={{
-            transform: `translate3d(${scrollShift}px, 0, 0)`,
+            transform: `translate3d(${scrollShiftPct}vw, 0, 0)`,
             background: "linear-gradient(90deg, #34d399 0%, #a7f3d0 55%, #6ee7b7 100%)",
             WebkitBackgroundClip: "text",
             color: "transparent",
@@ -114,28 +135,35 @@ export function IntroTicker() {
           <svg
             viewBox="0 0 280 280"
             aria-hidden="true"
-            className="h-64 w-64 animate-pulse motion-reduce:animate-none"
+            className="h-64 w-64"
             style={{
-              animationDuration: "5s",
               filter: "drop-shadow(0 0 14px rgba(110, 231, 183, 0.32))",
             }}
           >
-            {/* Outer isometric hexagon + internal cube & crystal facets */}
-            <g stroke="rgba(255,255,255,0.42)" strokeWidth="1" fill="none">
-              <polygon points="140,22 242,81 242,199 140,258 38,199 38,81" />
-              <polygon
-                points="140,56 212,98 212,182 140,224 68,182 68,98"
-                stroke="rgba(110, 231, 183, 0.52)"
+            {/* Lines draw sequentially line-by-line when section enters view */}
+            {[
+              { d: "M 140 22 L 242 81 L 242 199 L 140 258 L 38 199 L 38 81 Z", len: 710, delay: "0ms", stroke: "rgba(255,255,255,0.45)" },
+              { d: "M 140 56 L 212 98 L 212 182 L 140 224 L 68 182 L 68 98 Z", len: 510, delay: "220ms", stroke: "rgba(110, 231, 183, 0.56)" },
+              { d: "M 140 22 L 140 258", len: 240, delay: "420ms", stroke: "rgba(255,255,255,0.28)" },
+              { d: "M 38 81 L 242 199", len: 240, delay: "560ms", stroke: "rgba(255,255,255,0.28)" },
+              { d: "M 242 81 L 38 199", len: 240, delay: "700ms", stroke: "rgba(255,255,255,0.28)" },
+              { d: "M 140 22 L 242 199 L 38 199 Z", len: 620, delay: "850ms", stroke: "rgba(255,255,255,0.28)" },
+              { d: "M 140 258 L 242 81 L 38 81 Z", len: 620, delay: "1020ms", stroke: "rgba(110, 231, 183, 0.36)" },
+            ].map((seg, idx) => (
+              <path
+                key={idx}
+                d={seg.d}
+                fill="none"
+                stroke={seg.stroke}
+                strokeWidth="1.05"
+                strokeDasharray={seg.len}
+                strokeDashoffset={drawn ? 0 : seg.len}
+                style={{
+                  transition: `stroke-dashoffset 750ms cubic-bezier(0.22, 1, 0.36, 1) ${seg.delay}`,
+                }}
               />
-              {/* Isometric cube edges */}
-              <line x1="140" y1="22" x2="140" y2="258" strokeOpacity="0.28" />
-              <line x1="38" y1="81" x2="242" y2="199" strokeOpacity="0.28" />
-              <line x1="242" y1="81" x2="38" y2="199" strokeOpacity="0.28" />
-              {/* Overlapping diagonal crystal facets */}
-              <polygon points="140,22 242,199 38,199" stroke="rgba(255,255,255,0.28)" />
-              <polygon points="140,258 242,81 38,81" stroke="rgba(110, 231, 183, 0.34)" />
-            </g>
-            {/* Glowing vertex sparkles */}
+            ))}
+            {/* Glowing vertex sparkles appear as the wireframe finishes forming */}
             {[
               [140, 22],
               [242, 81],
@@ -147,7 +175,13 @@ export function IntroTicker() {
               [212, 98],
               [68, 182],
             ].map(([cx, cy], i) => (
-              <g key={i}>
+              <g
+                key={i}
+                style={{
+                  opacity: drawn ? 1 : 0,
+                  transition: `opacity 450ms ease ${950 + i * 55}ms`,
+                }}
+              >
                 <circle cx={cx} cy={cy} r="4.5" fill="rgba(52, 211, 153, 0.25)" />
                 <circle cx={cx} cy={cy} r="2" fill="#ffffff" />
               </g>
